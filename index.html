@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f5ef">
+  <meta name="description" content="Stratum is a procedural 3D material and ballistics toybox. Build a layered target, take a shot, and explore the impact in slow motion.">
+  <title>STRATUM / Ballistics Lab</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <style>
+    :root{--paper:#fafaf6;--panel:#fdfdfa;--ink:#29322e;--muted:#8a8e83;--line:#e5e7de;--orange:#e57249;--orange-dark:#c65a34;--orange-light:#fcf0e8;--sage:#697864;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit}button:disabled{cursor:not-allowed;opacity:.35}button{transition:background .18s,color .18s,border-color .18s,transform .18s}button:active:not(:disabled){transform:translateY(1px)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:4px}button svg{flex:none}button{border:0;background:none}svg.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle;flex-shrink:0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}.mono{font-family:var(--mono)}.eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:1.6px;text-transform:uppercase;font-weight:500}.skip-link{position:fixed;left:15px;top:-60px;z-index:100;background:var(--ink);color:white;padding:12px}.skip-link:focus{top:12px}
+    #app{height:100dvh;display:flex;flex-direction:column}.app-header{height:77px;flex-shrink:0;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:0 27px;z-index:12;gap:24px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}.brand-mark{width:32px;height:34px;color:var(--orange);stroke-width:1.8!important}.wordmark{font-size:24px;letter-spacing:2.8px;font-weight:750;line-height:1}.brand-subtitle{font-family:var(--mono);font-size:8px;letter-spacing:2.6px;color:var(--muted);margin-top:6px}.main-nav{height:100%;display:flex;align-items:stretch;gap:29px;margin-left:26px;margin-right:auto}.nav-button{position:relative;font-size:12px;color:#888c81;padding:0 2px}.nav-button.active{color:var(--ink);font-weight:600}.nav-button.active:after{content:"";height:2px;position:absolute;bottom:0;left:0;right:0;background:var(--orange)}.nav-button:hover{color:var(--orange)}.header-actions{display:flex;align-items:center;gap:15px}.local-status{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:#828a7e;display:flex;gap:8px;align-items:center;white-space:nowrap;margin-right:4px}.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#819273;box-shadow:0 0 0 3px #81927312}.header-divider{height:22px;width:1px;background:var(--line)}.icon-button{width:31px;height:32px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#777f73}.icon-button:hover{background:#eeeee6;color:var(--ink)}.outline-button{border:1px solid #dbdfd4;border-radius:6px;height:34px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:550;background:#fdfdfa;white-space:nowrap}.outline-button:hover{background:#f0f1e9;border-color:#c5ccbc}.outline-button svg{width:14px;height:14px}
+    .workspace{display:flex;flex:1;min-height:0}.sidebar{width:307px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;position:relative;z-index:5;animation:panel-enter .6s ease both}.sidebar-intro{padding:24px 23px 18px}.sidebar-intro h2{font-size:19px;letter-spacing:-.55px;font-weight:600;margin:0 0 6px}.sidebar-intro p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}.builder-tabs{display:grid;grid-template-columns:1fr 1fr;padding:0 21px;border-bottom:1px solid var(--line);gap:18px}.builder-tab{height:43px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;font-size:11px;color:#96998e;font-weight:500}.builder-tab svg{width:15px;height:15px}.builder-tab[aria-selected="true"]{color:var(--orange);font-weight:600}.builder-tab[aria-selected="true"]:after{content:"";position:absolute;bottom:-1px;height:2px;left:0;right:0;background:var(--orange)}.sidebar-scroll{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#dce0d4 transparent}.builder-panel{padding:21px 22px 23px}.field-label{font-size:9px;letter-spacing:1.1px;font-family:var(--mono);color:#8d9286;text-transform:uppercase;display:block;margin-bottom:9px}.select-wrap{position:relative}.select-wrap select{width:100%;appearance:none;-webkit-appearance:none;border:1px solid #dfe3d7;background:#f8f9f3;border-radius:6px;height:38px;padding:0 29px 0 11px;color:#3e483c;font-size:11px;outline-offset:2px}.select-wrap>svg{position:absolute;right:10px;top:12px;pointer-events:none;width:13px;height:13px;color:#8a9381}.section-label{display:flex;align-items:center;justify-content:space-between;margin:24px 0 11px}.section-label h3{font-size:11px;font-weight:600;margin:0}.section-count{font-family:var(--mono);font-size:9px;color:#9a9f91;letter-spacing:.5px}.stack-direction{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#a0a494;font-size:9px}.stack-direction:after{content:"";height:1px;flex:1;background:var(--line)}.layer-list{display:flex;flex-direction:column;gap:5px}.layer-item{display:flex;gap:10px;align-items:center;text-align:left;min-height:58px;width:100%;padding:9px 9px 9px 6px;border:1px solid transparent;border-radius:7px;position:relative;background:#f4f5ee;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.layer-item:hover{background:#edefe5}.layer-item.selected{border-color:#e8b9a4;background:#fcf2eb}.layer-item.selected:before{content:"";width:2px;position:absolute;left:-1px;top:13px;bottom:13px;background:var(--orange);border-radius:2px}.layer-item.dragging{opacity:.35;transform:scale(.98)}.layer-item.drag-over{border-color:var(--orange);transform:translateY(3px)}.drag-handle{width:12px!important;height:16px!important;color:#b8bcae;cursor:grab}.material-swatch{height:30px;width:27px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px #0000000a;position:relative;overflow:hidden}.material-swatch:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(35deg,transparent 0 3px,#ffffff13 3px 4px),repeating-linear-gradient(-35deg,transparent 0 3px,#00000012 3px 4px)}.layer-copy{flex:1;min-width:0}.layer-name{font-size:11px;font-weight:550;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:167px}.layer-meta{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:8px;color:#999d8e;margin-top:5px}.layer-number{font-size:8px;color:#a1a793;font-family:var(--mono);margin-right:0}.layer-arrow{color:#a1a793;width:12px!important;height:12px!important}.add-layer{margin-top:9px;height:32px;border:1px dashed #d4dbca;border-radius:6px;width:100%;font-size:10px;color:#7e8874;display:flex;align-items:center;justify-content:center;gap:7px}.add-layer:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-light)}.add-layer svg{width:12px;height:12px}.layer-editor{padding-top:17px;margin-top:18px;border-top:1px solid var(--line)}.editor-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.editor-heading .eyebrow{font-size:8px;letter-spacing:1.4px;color:#8e9586}.delete-button{height:23px;width:25px;display:flex;align-items:center;justify-content:center;border-radius:4px;color:#a4a99a}.delete-button:hover{color:#ba5e45;background:#fae8e1}.delete-button svg{width:13px;height:13px}.range-field{margin-top:19px}.range-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.range-heading label{font-size:10px;color:#737d6b}.range-value{font-family:var(--mono);font-size:10px;color:#535f4d}.range-value .unit{font-size:9px;color:#969e8d;margin-left:3px}input[type="range"]{--progress:30%;appearance:none;-webkit-appearance:none;width:100%;height:3px;background:linear-gradient(to right,var(--orange) 0%,var(--orange) var(--progress),#e1e5d9 var(--progress),#e1e5d9 100%);outline:none;border-radius:5px;display:block;cursor:ew-resize;margin:10px 0 8px;touch-action:pan-y}input[type="range"]::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border:2px solid white;border-radius:50%;background:var(--orange);box-shadow:0 0 0 1px #dca58a,0 2px 3px #00000012;transition:box-shadow .15s}input[type="range"]::-moz-range-thumb{width:8px;height:8px;border:2px solid white;border-radius:50%;background:var(--orange);box-shadow:0 0 0 1px #dca58a}input[type="range"]:hover::-webkit-slider-thumb{box-shadow:0 0 0 4px #e5724915,0 0 0 1px #dca58a}.range-endpoints{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:#acb2a2;margin-top:7px}.dimension-details{margin-top:17px;border-top:1px solid #e9ece2;padding-top:13px}.dimension-details summary{font-size:10px;color:#7c8573;cursor:pointer;display:flex;align-items:center;justify-content:space-between;list-style:none}.dimension-details summary::-webkit-details-marker{display:none}.dimension-details summary span:last-child{font-family:var(--mono);font-size:8px;color:#9ba38e}.dimension-details .range-field{margin-top:13px}.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.toggle-copy{font-size:10px;color:#737d6b;line-height:1.6}.toggle-copy small{display:block;font-size:8px;color:#a0a793}.switch{position:relative;width:27px;height:16px;flex:none;cursor:pointer}.switch input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;z-index:1}.switch-track{display:block;width:27px;height:16px;border-radius:20px;background:#d7decd;transition:background .2s}.switch-track:after{content:"";position:absolute;width:10px;height:10px;background:#fff;left:3px;top:3px;border-radius:50%;box-shadow:0 1px 3px #00000018;transition:transform .2s}.switch input:checked+.switch-track{background:var(--orange)}.switch input:checked+.switch-track:after{transform:translateX(11px)}.switch input:focus-visible+.switch-track{outline:2px solid var(--orange);outline-offset:3px}.reorder-controls{display:flex;gap:7px;margin-top:16px}.reorder-controls button{flex:1;border:1px solid #e1e5d8;border-radius:5px;font-size:9px;color:#8b9480;height:28px;display:flex;align-items:center;justify-content:center;gap:7px}.reorder-controls button:hover{background:#eef1e6}.reorder-controls svg{height:11px;width:11px}.armor-summary{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;display:flex;justify-content:space-between;font-size:10px;color:#8b9480}.armor-summary strong{font-family:var(--mono);font-weight:500;color:#536048}.sidebar-foot{padding:13px 22px;border-top:1px solid var(--line);background:#f9faf4;color:#9aA18e;font-size:9px;display:flex;gap:7px;align-items:center;flex-shrink:0}.sidebar-foot svg{height:12px;width:12px}.sidebar-foot button{padding:0;color:inherit;font-size:inherit;text-align:left}.ammo-divider{height:1px;background:var(--line);margin:22px 0}.ammo-energy{display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ammo-energy span{font-size:10px;color:#8d9680}.ammo-energy strong{font-family:var(--mono);font-size:18px;font-weight:500;letter-spacing:-.8px}.ammo-energy strong small{font-size:9px;color:#99a38c;letter-spacing:0}.ammo-note{font-size:9px;line-height:1.7;color:#a1a893;margin:13px 0 0}.fire-mode{display:flex;border:1px solid #e1e5d8;background:#f3f5ec;border-radius:6px;padding:3px;gap:3px}.fire-mode button{height:28px;flex:1;font-size:10px;color:#929b85;border-radius:4px}.fire-mode button.active{background:white;color:#58634e;box-shadow:0 1px 3px #3344200b}.ammo-field{margin-top:22px}
+    .stage{position:relative;flex:1;min-width:0;overflow:hidden;background:#e8e9e1;isolation:isolate}#viewport{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}#viewport:active{cursor:grabbing}.stage-header{position:absolute;left:29px;right:25px;top:26px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:15px;pointer-events:none;animation:fade-up .75s .1s ease both}.stage-heading .eyebrow{color:#8e9684;font-size:8px;letter-spacing:1.9px;display:flex;align-items:center;gap:8px}.stage-heading .eyebrow:before{content:"";width:15px;height:2px;background:var(--orange)}.stage-heading h1{font-size:29px;line-height:1.15;font-weight:550;letter-spacing:-1.2px;margin:11px 0 7px;color:#3d4836}.stage-heading p{margin:0;color:#909782;font-size:10px}.stage-tools{pointer-events:auto;display:flex;gap:6px;padding-top:1px}.stage-tool{height:32px;padding:0 10px;display:flex;align-items:center;gap:7px;background:#f9faf5c9;backdrop-filter:blur(12px);border:1px solid #d8decd;border-radius:5px;font-size:10px;color:#7a866d;white-space:nowrap}.stage-tool svg{width:14px;height:14px}.stage-tool:hover{background:#fff}.stage-tool[aria-pressed="true"]{color:var(--orange-dark);background:#fff2e6;border-color:#d9ad8e}.camera-dock{position:absolute;z-index:2;top:127px;left:29px;display:flex;gap:6px;align-items:center;animation:fade-up .7s .18s ease both}.camera-select{position:relative;display:flex;align-items:center;gap:7px;color:#89927c}.camera-select>svg{height:13px;width:13px;pointer-events:none}.camera-select select{background:transparent;border:0;font-size:10px;color:#7c886c;outline-offset:2px;padding:3px 14px 3px 0;max-width:110px}.camera-dock .icon-button{height:25px;width:25px;color:#95a185}.camera-dock .icon-button svg{height:13px;width:13px}.camera-dock .icon-button:hover{background:#ffffff80}.camera-separator{height:12px;width:1px;background:#cfd6c1;margin:0 1px}
+    .readout{position:absolute;top:119px;right:25px;width:211px;padding:17px 16px 13px;background:#fcfdf8e8;backdrop-filter:blur(18px);border:1px solid #ffffffb0;border-radius:9px;box-shadow:0 5px 24px #444d3610;z-index:3;animation:fade-up .7s .23s ease both}.readout-heading{display:flex;align-items:center;justify-content:space-between}.readout-heading h2{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:1.1px;margin:0;color:#7c8870}.readout-heading h2 svg{width:12px;height:12px;margin-right:4px;color:#8b987f}.collapse-button{width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#a3ad98}.collapse-button svg{width:12px;height:12px;transition:transform .2s}.readout.collapsed .collapse-button svg{transform:rotate(180deg)}.readout.collapsed .readout-content{display:none}.shot-label{font-family:var(--mono);font-size:8px;color:#a0a995;margin-top:8px;letter-spacing:.1px}.verdict{font-family:var(--mono);font-size:8px;font-weight:500;letter-spacing:1.1px;color:#788b69;background:#edf2e5;border:1px solid #dce6cf;border-radius:3px;display:inline-flex;align-items:center;gap:6px;padding:5px 7px;margin-top:13px}.verdict:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor}.verdict[data-state="stopped"]{background:#e9f0e0;color:#788b64;border-color:#d7e2c8}.verdict[data-state="partial"]{background:#fff2d8;color:#ae8a45;border-color:#edddb9}.verdict[data-state="penetrated"]{background:#fce8dd;color:#c27a54;border-color:#ebc7b2}.verdict[data-state="ricochet"]{background:#e8edf3;color:#768a9e;border-color:#d2dce7}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:18px 11px;padding:19px 0 17px;border-bottom:1px solid #e4e8dc}.metric-label{font-size:8px;color:#99a28d;margin-bottom:6px;white-space:nowrap}.metric-value{font-family:var(--mono);font-size:20px;line-height:1;font-weight:400;color:#56644a;letter-spacing:-1px}.metric-value small{font-size:8px;color:#9aa58f;letter-spacing:0;margin-left:3px}.metric-value .total{font-size:11px;color:#a2ab98;letter-spacing:-.4px;margin-left:1px}.chart-heading{display:flex;align-items:center;justify-content:space-between;margin:16px 0 12px}.chart-heading span{font-size:8px;letter-spacing:1px;color:#8d9a7f;font-family:var(--mono)}.chart-heading small{font-family:var(--mono);color:#a9b29e;font-size:8px}.chart-row{margin:0 0 11px}.chart-row-label{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:8px;margin-bottom:5px;color:#8f9b81}.chart-row-label span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:125px}.chart-row-label span:last-child{font-family:var(--mono);font-size:8px;color:#9da991;white-space:nowrap}.chart-track{height:3px;background:#e8ede0;border-radius:4px;overflow:hidden}.chart-fill{height:100%;width:0;background:#d79a75;border-radius:4px;transition:width .35s ease}.readout-foot{border-top:1px solid #e4e8dc;padding-top:10px;margin-top:13px;display:flex;justify-content:space-between;font-size:8px;color:#9ba68e;font-family:var(--mono)}.impact-toast{position:absolute;left:50%;bottom:196px;transform:translate(-50%,10px);background:#46513ff0;color:#f4f6ee;padding:10px 16px;display:flex;align-items:center;gap:8px;border-radius:6px;font-size:11px;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;box-shadow:0 5px 20px #37452a14;white-space:nowrap}.impact-toast.show{opacity:1;transform:translate(-50%,0)}.impact-toast svg{width:13px;height:13px;color:#b9cc9e}
+    .bottom-dock{position:absolute;bottom:18px;left:27px;right:25px;z-index:4;animation:fade-up .8s .3s ease both}.inspect-strip{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:19px;padding:0 1px}.inspection-fields{display:flex;align-items:flex-end;gap:27px;flex:1;max-width:425px}.inspection-field{width:180px;min-width:90px;flex:1}.inspection-field .range-heading{margin-bottom:12px}.inspection-field .range-heading label{font-size:10px;color:#6f7d61}.inspection-field .range-value{font-size:9px;color:#6d7c5c}.inspection-field input[type="range"]{--orange:#859671;--progress:0%;height:2px;background:linear-gradient(to right,#8a9b78 0%,#8a9b78 var(--progress),#cbd4bd var(--progress),#cbd4bd 100%);margin:0 0 4px}.inspection-field input[type="range"]::-webkit-slider-thumb{background:#889b71;box-shadow:0 0 0 1px #a8b99a}.stand-field{max-width:170px}.stand-field .range-heading{gap:4px}.spin-button{font-size:10px;display:flex;align-items:center;gap:5px;padding:0;color:#6f7d61}.spin-button svg{height:12px;width:12px}.spin-button[aria-pressed="true"]{color:var(--orange-dark)}.spin-button[aria-pressed="true"] svg{animation:spin 5s linear infinite}.reset-actions{display:flex;align-items:center;gap:16px;padding-bottom:1px}.text-action{display:flex;align-items:center;justify-content:center;gap:5px;font-size:9px;padding:3px 0;color:#7d896f;white-space:nowrap}.text-action svg{width:12px;height:12px}.text-action:hover{color:var(--orange-dark)}.transport{height:64px;border-radius:9px;background:#fcfdf8ed;backdrop-filter:blur(18px);border:1px solid #ffffffb0;display:flex;align-items:center;justify-content:space-between;padding:8px 9px 8px 13px;gap:11px;box-shadow:0 5px 24px #4c583b0b}.playback-controls{display:flex;align-items:center;gap:8px}.play-button{height:36px;width:35px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#68795a}.play-button:hover{background:#eef2e6}.play-button svg{width:16px;height:16px}.step-button{color:#9ba58d;width:27px}.transport-divider{height:22px;width:1px;background:#e0e6d7;margin:0 5px}.speed-controls{display:flex;align-items:center;gap:4px}.speed-button{height:30px;padding:0 11px;border-radius:4px;font-family:var(--mono);font-size:10px;color:#9aa68b}.speed-button.active{background:#e6ecdc;color:#62754f}.speed-button:hover{color:#5b6e48;background:#edf1e5}.transport-state{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:8px;letter-spacing:.8px;color:#a0aa92;margin-left:auto;margin-right:10px;white-space:nowrap}.transport-state .status-dot{width:4px;height:4px;box-shadow:none}.fire-button{height:45px;min-width:157px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--orange);border:1px solid #dc6a40;color:#fff8ee;border-radius:6px;box-shadow:0 3px 7px #b5663620;font-size:12px;font-weight:550;white-space:nowrap}.fire-button:hover{background:#db6940;box-shadow:0 4px 10px #b5663630}.fire-button:active:not(:disabled){transform:translateY(1px) scale(.98)}.fire-button svg{width:17px;height:17px}.fire-button kbd{font-family:var(--mono);font-size:9px;font-weight:400;border:1px solid #f3ac8c;border-radius:3px;background:#e98057;padding:2px 4px;line-height:12px;margin-left:5px;color:#ffe0cc}.fire-button.firing{background:#a9553d;border-color:#974832}.view-hints{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:8px;color:#8f9b80;margin:11px 1px 0}.view-hints span:first-child{display:flex;gap:14px}.view-hints b{font-weight:450;white-space:nowrap}.view-hints .mono{font-size:8px;letter-spacing:.3px}.app-footer{height:27px;border-top:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-shrink:0;padding:0 23px;color:#a0a696;font-size:8px;z-index:5}.app-footer .mono{font-size:8px;letter-spacing:.3px}.footer-right{display:flex;align-items:center;gap:14px}.footer-right span{display:flex;align-items:center;gap:6px}.footer-right .status-dot{width:4px;height:4px;box-shadow:none}.loading{position:absolute;inset:0;background:#e9ece2;z-index:9;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .7s;gap:12px}.loading.leaving{opacity:0;pointer-events:none}.loading-symbol{position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}.loading-symbol:before{content:"";position:absolute;inset:0;border:1px solid #cad2bf;border-top-color:var(--orange);border-radius:50%;animation:spin 2s linear infinite}.loading-symbol svg{width:26px;height:26px;color:var(--orange)}.loading h2{margin:0;font-size:15px;font-weight:500;letter-spacing:-.3px}.loading p{font-size:10px;color:#97a087;margin:0}.engine-error{position:absolute;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#edf0e6;gap:14px;padding:28px;text-align:center}.engine-error h2{font-weight:500;margin:0}.engine-error p{max-width:370px;color:#87947a;font-size:12px;line-height:1.7;margin:0}.engine-error code{max-width:90%;white-space:normal;font-size:10px;color:#a07965}.engine-error button{background:var(--ink);color:white;border-radius:5px;padding:10px 20px}
+    dialog{border:1px solid #dbe1d1;padding:0;border-radius:13px;background:var(--paper);color:var(--ink);max-width:640px;width:calc(100% - 36px);max-height:85dvh;box-shadow:0 20px 100px #303a2930}dialog::backdrop{background:#2930215c;backdrop-filter:blur(6px)}.dialog-header{padding:25px 27px 20px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line)}.dialog-header .eyebrow{font-size:8px;color:var(--orange);margin-bottom:9px}.dialog-header h2{font-size:24px;font-weight:550;letter-spacing:-.8px;margin:0}.dialog-body{padding:22px 27px 27px;overflow:auto;max-height:calc(85dvh - 100px)}.dialog-body p{font-size:12px;line-height:1.8;color:#839075;margin:0 0 18px}.material-guide{width:100%;border-collapse:collapse;font-size:11px}.material-guide td{padding:13px 0;vertical-align:top;border-top:1px solid var(--line);line-height:1.6}.material-guide td:first-child{width:34%;font-weight:550;padding-right:15px}.material-guide td:last-child{color:#8d977e}.material-dot{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:7px}.guide-section{border-top:1px solid var(--line);padding-top:17px;margin-top:17px}.guide-section h3{font-size:12px;font-weight:600;margin:0 0 9px}.guide-section p{font-size:11px;margin:0}.shortcut-list{display:grid;grid-template-columns:1fr 1fr;gap:13px 25px;margin:0}.shortcut-list>div{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#8d987e}.shortcut-list kbd{font-family:var(--mono);font-size:10px;background:#edf0e6;border:1px solid #dce2d2;padding:3px 6px;border-radius:3px;min-width:26px;text-align:center;color:#6f7d60}.guide-note{margin:20px 0 0!important;border-left:2px solid var(--orange);padding:1px 0 1px 13px;font-size:10px!important;line-height:1.8!important;color:#a08d76!important}
+    .readout{max-height:calc(100% - 292px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d3dcc7 transparent;overscroll-behavior:contain}.readout::-webkit-scrollbar{width:3px}.readout::-webkit-scrollbar-thumb{background:#d3dcc7;border-radius:3px}.shot-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.metrics{gap:15px 11px;padding:15px 0 13px}.chart-heading{margin:13px 0 10px}.chart-row{margin-bottom:9px}.readout-foot{padding-top:9px;margin-top:10px}
+    @keyframes fade-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes panel-enter{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}@keyframes spin{to{transform:rotate(360deg)}}
+    @media(min-width:1600px){.sidebar{width:330px}.sidebar-intro{padding:28px 27px 22px}.builder-panel{padding:24px 27px}.builder-tabs{padding:0 26px}.layer-item{min-height:63px}.layer-name{max-width:185px}.readout{width:232px;padding:19px 19px 15px;top:127px;right:31px}.stage-header{left:35px;right:31px;top:32px}.stage-heading h1{font-size:32px}.camera-dock{left:35px;top:139px}.bottom-dock{left:35px;right:31px;bottom:23px}.metric-value{font-size:23px}.metrics{gap:22px 14px;padding:22px 0}.chart-row{margin-bottom:14px}.readout-foot{margin-top:16px}.inspection-fields{max-width:470px}}
+    @media(max-width:1180px){.app-header{padding:0 20px;gap:19px}.main-nav{gap:20px;margin-left:13px}.local-status{display:none}.sidebar{width:281px}.sidebar-intro{padding:21px 19px 16px}.builder-panel{padding:19px 18px}.builder-tabs{padding:0 18px;gap:12px}.layer-name{font-size:10px;max-width:150px}.stage-heading h1{font-size:25px}.stage-header{left:23px;right:20px;top:23px}.stage-heading p{font-size:9px}.camera-dock{left:23px;top:119px}.stage-tool{padding:0 8px;font-size:9px;gap:5px}.readout{width:187px;right:20px;top:113px;padding:14px 13px 11px}.metric-value{font-size:18px}.metrics{gap:17px 8px}.metric-label{font-size:7px}.bottom-dock{left:23px;right:20px;bottom:17px}.inspection-fields{gap:20px;max-width:335px}.reset-actions{gap:12px}.text-action{font-size:8px}.text-action svg{display:none}.transport-state{display:none}.transport{padding-left:9px;gap:8px}.speed-button{padding:0 8px}.fire-button{min-width:141px}.inspect-strip{gap:18px}.view-hints span:first-child{gap:10px}}
+    @media(max-width:930px){.app-header{height:67px;padding:0 17px;gap:14px}.wordmark{font-size:21px}.brand-mark{width:27px}.brand-subtitle{font-size:7px;letter-spacing:2.3px}.main-nav{gap:17px;margin-left:9px}.nav-button{font-size:10px}.header-actions{gap:8px}.header-actions>.header-divider{display:none}.outline-button{font-size:10px;padding:0 9px;height:31px}.sidebar{width:251px}.sidebar-intro{padding:20px 16px 14px}.sidebar-intro h2{font-size:17px}.sidebar-intro p{font-size:10px}.builder-panel{padding:17px 14px}.builder-tabs{padding:0 15px;gap:9px}.builder-tab{font-size:10px;gap:6px}.material-swatch{width:23px;height:27px}.layer-item{gap:7px;padding-right:7px}.layer-name{max-width:142px;font-size:10px}.layer-meta{font-size:7px;gap:5px}.stage-heading h1{font-size:23px}.stage-heading p{display:none}.stage-header{left:18px;right:16px;top:22px}.stage-tools{flex-direction:column;align-items:flex-end;gap:5px}.stage-tool{height:28px}.camera-dock{left:18px;top:100px}.readout{right:16px;top:105px;width:168px;padding:12px 11px}.readout-heading h2{font-size:8px;letter-spacing:.8px}.readout-heading h2 svg{display:none}.shot-label{font-size:7px}.metrics{padding:15px 0;gap:15px 6px}.metric-label{font-size:7px}.metric-value{font-size:17px}.chart-heading{margin-top:13px}.chart-heading span{font-size:7px}.chart-row{margin-bottom:9px}.chart-row-label{font-size:7px}.chart-row-label span:last-child{font-size:7px}.readout-foot{font-size:7px;padding-top:8px;margin-top:11px}.verdict{font-size:7px;margin-top:11px}.bottom-dock{left:17px;right:16px;bottom:16px}.inspect-strip{flex-wrap:wrap;gap:13px;margin-bottom:14px}.inspection-fields{max-width:100%;width:100%;gap:35px}.inspection-field{width:50%}.stand-field{max-width:none}.reset-actions{width:100%;justify-content:flex-end;gap:20px}.text-action svg{display:block}.text-action{font-size:8px}.transport{height:58px;padding:7px;gap:6px}.playback-controls{gap:2px}.play-button{width:26px}.step-button{width:23px}.transport-divider{margin:0 4px}.speed-controls{gap:0}.speed-button{font-size:8px;padding:0 7px}.fire-button{height:40px;min-width:118px;font-size:10px;padding:0 9px;gap:7px}.fire-button kbd{display:none}.view-hints{font-size:7px;margin-top:10px}.view-hints span:first-child{gap:8px}.view-hints b:last-child{display:none}.view-hints .mono{font-size:7px}.app-footer{padding:0 16px;font-size:7px;height:25px}.app-footer .mono{font-size:7px}.footer-right{gap:9px}.footer-right>span:last-child{display:none}}
+    @media(max-width:700px){.main-nav{display:none}.header-actions{margin-left:auto}.header-actions .outline-button{font-size:0;padding:0;width:30px}.header-actions .outline-button svg{width:15px;height:15px}.app-header{height:61px;padding:0 13px}.wordmark{font-size:20px}.brand-subtitle{font-size:6px;margin-top:5px}.brand{gap:8px}.brand-mark{height:28px;width:25px}.workspace{flex-direction:column-reverse;position:relative}.sidebar{width:100%;height:43%;min-height:210px;border-right:0;border-top:1px solid var(--line)}.sidebar-intro{display:none}.builder-tabs{height:38px;flex-shrink:0;max-width:320px;margin:0 auto;width:100%}.builder-tab{height:38px}.sidebar-scroll{width:100%}.builder-panel{padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:0 19px;align-items:start}.builder-panel>.field-label,.builder-panel>.select-wrap{grid-column:1}.builder-panel>.section-label{grid-column:1;margin-top:17px}.stack-direction{grid-column:1}.layer-list{grid-column:1}.add-layer{grid-column:1}.layer-editor{grid-column:2;grid-row:1 / span 8;margin-top:0;border-top:0;padding-top:0}.layer-editor .select-wrap select{font-size:10px}.layer-name{max-width:120px;font-size:9px}.material-swatch{width:22px;height:26px}.layer-item{min-height:49px;padding:7px 6px 7px 4px;gap:6px}.layer-meta{font-size:6px}.layer-number{font-size:7px}.layer-arrow{width:10px!important}.drag-handle{width:9px!important}.armor-summary{grid-column:1 / -1;margin-top:15px;padding-top:11px}.sidebar-foot{display:none}.range-field{margin-top:16px}.layer-editor .range-field{margin-top:14px}.range-heading label{font-size:9px}.range-value{font-size:9px}.range-endpoints{font-size:7px}.dimension-details{padding-top:10px;margin-top:13px}.dimension-details summary{font-size:9px}.dimension-details summary span:last-child{font-size:7px}.toggle-copy{font-size:9px}.toggle-copy small{font-size:7px}.reorder-controls{margin-top:13px;gap:5px}.reorder-controls button{font-size:8px;gap:3px}.editor-heading{height:20px;margin-bottom:7px}.editor-heading .eyebrow{font-size:7px}.stage{height:57%;flex:1}.stage-header{left:17px;top:17px;right:14px}.stage-heading .eyebrow{font-size:7px;letter-spacing:1.4px}.stage-heading h1{font-size:21px;margin-top:8px}.stage-tools{flex-direction:row;gap:5px;padding:0}.stage-tool{height:27px;padding:0 7px;font-size:8px;gap:5px}.stage-tool svg{width:12px;height:12px}.camera-dock{left:17px;top:80px}.camera-select select{font-size:8px;max-width:95px}.camera-dock .icon-button svg{height:11px;width:11px}.readout{top:57px;right:14px;width:138px;padding:10px 10px 8px;border-radius:7px}.readout-heading h2{font-size:7px;letter-spacing:.5px}.collapse-button{height:13px;width:13px}.collapse-button svg{height:10px;width:10px}.shot-label{font-size:6px;margin-top:6px}.verdict{font-size:6px;margin-top:8px;padding:3px 5px;gap:4px}.metrics{gap:12px 5px;padding:12px 0 0;border:0}.metric-label{font-size:6px;margin-bottom:5px}.metric-value{font-size:16px}.metric-value small{font-size:6px;margin-left:2px}.metric-value .total{font-size:9px}.readout-chart,.readout-foot{display:none}.bottom-dock{bottom:12px;left:14px;right:14px}.inspect-strip{margin-bottom:10px;gap:8px}.inspection-fields{max-width:calc(100% - 150px);gap:0}.stand-field{display:none}.inspection-field .range-heading{margin-bottom:10px}.inspection-field .range-heading label{font-size:8px}.inspection-field .range-value{font-size:8px}.reset-actions{width:auto;flex:1;gap:9px;justify-content:flex-end;padding-bottom:0}.text-action{font-size:0;gap:0;width:23px;height:23px;background:#f6f9ef99;border-radius:4px}.text-action svg{height:12px;width:12px}.transport{height:51px;padding:5px 6px}.play-button{width:25px;height:30px}.play-button svg{width:14px;height:14px}.step-button{width:23px}.speed-button{font-size:8px;height:27px;padding:0 9px}.transport-divider{height:18px;margin:0 4px}.fire-button{height:36px;min-width:109px;font-size:10px}.fire-button svg{width:14px;height:14px}.view-hints{display:none}.app-footer{height:22px;font-size:6px;padding:0 13px}.app-footer .mono{font-size:6px}.footer-right>span:first-child{font-size:6px}.impact-toast{bottom:119px;padding:8px 12px;font-size:10px}.ammo-builder{display:block;padding:15px 18px 20px;columns:2;column-gap:22px}.ammo-builder>div,.ammo-builder>label,.ammo-builder>p{break-inside:avoid}.ammo-builder .range-field{margin-top:0;margin-bottom:20px}.ammo-builder>.select-wrap{margin-bottom:20px}.ammo-builder .ammo-energy{margin:15px 0 0;padding:12px 0}.ammo-builder .ammo-field{margin:0 0 20px}.ammo-builder .ammo-note{font-size:8px}.ammo-builder .field-label{font-size:8px}.ammo-builder .select-wrap select{font-size:9px}.ammo-builder .ammo-divider{display:none}.ammo-builder .fire-mode button{font-size:9px}.dialog-header{padding:20px}.dialog-body{padding:18px 20px 23px}.dialog-header h2{font-size:22px}.shortcut-list{gap:13px 17px}.shortcut-list>div{font-size:10px}}
+    @media(max-width:380px){.header-actions{gap:4px}.wordmark{font-size:18px}.brand-subtitle{font-size:5px}.stage-tool{font-size:0;width:28px;justify-content:center;padding:0}.stage-tool svg{width:14px;height:14px}.stage-heading h1{font-size:19px}.readout{width:125px}.metric-value{font-size:14px}.metric-label{font-size:5.5px}.speed-button{padding:0 6px}.fire-button{min-width:94px;font-size:9px;gap:6px}.transport-divider{margin:0 2px}.layer-name{max-width:96px;font-size:8px}.layer-meta{font-size:5.5px}.builder-panel{gap:0 13px;padding:14px}.reorder-controls button{font-size:7px}.dimension-details summary span:last-child{font-size:6px}.toggle-copy{font-size:8px}.app-footer .footer-right{display:none}}
+    @media(max-width:700px){.readout{max-height:calc(100% - 169px)}.readout-chart{display:block}.readout-foot{display:flex}}
+    @media(max-height:620px) and (min-width:701px){.readout{top:104px;max-height:calc(100% - 278px)}.readout-foot{margin-top:10px}.stage-heading h1{font-size:22px}.camera-dock{top:103px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#fire">Skip to simulation controls</a>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 32 34"><path d="m3 10 13-7 13 7-13 7L3 10Z"/><path d="m3 17 13 7 13-7M3 24l13 7 13-7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 12 20"><path d="M4 4h.01M8 4h.01M4 10h.01M8 10h.01M4 16h.01M8 16h.01" stroke-width="2.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5V4ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5V4Zm5 5 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10L3 7m9 5 9-5m-9 5v10M7.5 4.5l9 5v10"/></symbol>
+    <symbol id="i-bullet" viewBox="0 0 24 24"><path d="M9 20V9c0-3 3-7 3-7s3 4 3 7v11H9Zm0-10h6M7 20h10M4 8V4m16 11v-4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/></symbol>
+    <symbol id="i-impact" viewBox="0 0 24 24"><path d="M2 13h4l3-8 5 16 3-8h5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="m5 6 9 6-9 6V6Z"/><path d="M18 5v14"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19 8a8 8 0 0 0-14 0M19 3v5h-5M5 16a8 8 0 0 0 14 0M5 21v-5h5"/></symbol>
+    <symbol id="i-repair" viewBox="0 0 24 24"><path d="m14 6 4 4M3 21l8-8M14 3l7 7-4 4-7-7 4-4ZM8 16l-3-3-3 3 5 5 3-3"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="m13 3 8 8-10 10H5l-3-3L13 3Zm-6 9 8 8M13 21h9"/></symbol>
+    <symbol id="i-gel" viewBox="0 0 24 24"><path d="M5 5h14v16H5V5Zm3-3h8M5 9c4-3 10 3 14 0M8 14h.01M14 12h.01M16 17h.01M10 18h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <div id="app">
+    <header class="app-header">
+      <a class="brand" href="#" id="brand-home" aria-label="Stratum, return to the test bench"><svg class="icon brand-mark"><use href="#i-logo"/></svg><div><div class="wordmark">STRATUM</div><div class="brand-subtitle">THE BALLISTICS LAB</div></div></a>
+      <nav class="main-nav" aria-label="Main navigation"><button class="nav-button active" id="sandbox-tab">Sandbox</button><button class="nav-button" id="materials-open">Material guide</button><button class="nav-button" id="guide-open">Field notes <span style="font-size:9px;margin-left:2px;color:#b0b5a5">&#8599;</span></button></nav>
+      <div class="header-actions"><span class="local-status"><i class="status-dot"></i> ALL SYSTEMS LOCAL</span><button class="icon-button" id="audio-toggle" title="Mute audio" aria-label="Mute audio" aria-pressed="true"><svg class="icon"><use href="#i-volume"/></svg></button><button class="icon-button" id="reset-all" title="Reset the entire bench" aria-label="Reset the entire bench"><svg class="icon"><use href="#i-reset"/></svg></button><span class="header-divider"></span><button class="outline-button" id="save-build"><svg class="icon"><use href="#i-download"/></svg>Save build</button></div>
+    </header>
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Target and ammunition builder">
+        <div class="sidebar-intro"><h2>Built layer by layer.</h2><p>A little material science. A lot of possibility.</p></div>
+        <div class="builder-tabs" role="tablist" aria-label="Workbench editor"><button class="builder-tab" id="armor-tab" role="tab" aria-selected="true" aria-controls="armor-panel"><svg class="icon"><use href="#i-layers"/></svg>Armor stack</button><button class="builder-tab" id="ammo-tab" role="tab" aria-selected="false" aria-controls="ammo-panel" tabindex="-1"><svg class="icon"><use href="#i-bullet"/></svg>Weapon &amp; ammo</button></div>
+        <div class="sidebar-scroll">
+          <section class="builder-panel" id="armor-panel" role="tabpanel" aria-labelledby="armor-tab">
+            <label class="field-label" for="armor-preset">Start with a preset</label><div class="select-wrap"><select id="armor-preset"><option value="iv">Level IV Ceramic Composite</option><option value="iiia">NIJ IIIA Soft Vest</option><option value="pe">III+ Lightweight PE</option><option value="steel">AR500 Steel + Spall Liner</option><option value="junk">Improvised Junk Stack</option><option value="custom" hidden>Custom armor stack</option></select><svg class="icon"><use href="#i-chevron"/></svg></div>
+            <div class="section-label"><h3>Layer stack</h3><span class="section-count" id="layer-count">4 / 8</span></div><div class="stack-direction">STRIKE FACE <span style="font-size:11px">&#8595;</span> BACKER</div>
+            <div class="layer-list" id="layer-list" role="list" aria-label="Armor layers, strike face to backer"></div>
+            <button class="add-layer" id="add-layer"><svg class="icon"><use href="#i-plus"/></svg>Add a layer</button>
+            <div class="layer-editor" id="layer-editor">
+              <div class="editor-heading"><span class="eyebrow" id="selected-layer-name">EDITING LAYER 01</span><button class="delete-button" id="delete-layer" title="Remove selected layer" aria-label="Remove selected layer"><svg class="icon"><use href="#i-trash"/></svg></button></div>
+              <label class="sr-only" for="layer-material">Layer material</label><div class="select-wrap"><select id="layer-material"><option value="aramid">Kevlar / Aramid</option><option value="pe">UHMWPE</option><option value="alumina">Alumina Ceramic</option><option value="boron">Boron Carbide</option><option value="steel">Hardened Steel AR500</option><option value="titanium">Titanium</option><option value="rubber">Rubber Trauma Pad</option><option value="spall">Spall Liner</option><option value="air">Air Gap</option></select><svg class="icon"><use href="#i-chevron"/></svg></div>
+              <div class="range-field"><div class="range-heading"><label for="layer-thickness">Thickness</label><output class="range-value" id="thickness-value" for="layer-thickness">10 <span class="unit">mm</span></output></div><input type="range" id="layer-thickness" min="1" max="40" step="1" value="10"><div class="range-endpoints"><span>1 MM</span><span>40 MM</span></div></div>
+              <details class="dimension-details"><summary>Plate dimensions <span id="dimensions-note">250 x 300 mm +</span></summary><div class="range-field"><div class="range-heading"><label for="layer-width">Width</label><output class="range-value" id="width-value" for="layer-width">250 mm</output></div><input type="range" id="layer-width" min="180" max="360" step="5" value="250"></div><div class="range-field"><div class="range-heading"><label for="layer-height">Height</label><output class="range-value" id="height-value" for="layer-height">300 mm</output></div><input type="range" id="layer-height" min="220" max="420" step="5" value="300"></div></details>
+              <div class="toggle-row" id="hex-row"><div class="toggle-copy">Hex-tile segmentation<small>Localized, multi-hit fracture</small></div><label class="switch"><input type="checkbox" id="layer-hex" checked aria-label="Hex-tile segmentation"><span class="switch-track"></span></label></div>
+              <div class="reorder-controls"><button id="layer-up"><svg class="icon"><use href="#i-up"/></svg>Move up</button><button id="layer-down"><svg class="icon"><use href="#i-down"/></svg>Move down</button></div>
+            </div>
+            <div class="armor-summary"><span>Total <strong id="total-thickness">32 mm</strong></span><span>Est. <strong id="total-mass">3.2 kg</strong></span></div>
+          </section>
+          <section class="builder-panel ammo-builder" id="ammo-panel" role="tabpanel" aria-labelledby="ammo-tab" hidden>
+            <label class="field-label" for="weapon-preset">Weapon preset</label><div class="select-wrap"><select id="weapon-preset"><option value="556">5.56mm Carbine</option><option value="9mm">9mm Compact Pistol</option><option value="762">7.62x51mm DMR</option><option value="buck">12-Gauge / 00 Buck</option><option value="slug">12-Gauge / Slug</option><option value="50">.50 BMG Anti-Materiel</option></select><svg class="icon"><use href="#i-chevron"/></svg></div>
+            <div class="range-field"><div class="range-heading"><label for="muzzle-velocity">Muzzle velocity</label><output class="range-value" id="velocity-value" for="muzzle-velocity">900 <span class="unit">m/s</span></output></div><input type="range" id="muzzle-velocity" min="250" max="1200" step="5" value="900"><div class="range-endpoints"><span>250 M/S</span><span>1,200 M/S</span></div></div>
+            <div class="range-field"><div class="range-heading"><label for="projectile-mass">Projectile mass</label><output class="range-value" id="mass-value" for="projectile-mass">4.0 <span class="unit">g</span></output></div><input type="range" id="projectile-mass" min="4" max="50" step="0.1" value="4"><div class="range-endpoints"><span>4 G</span><span>50 G</span></div></div>
+            <div class="range-field"><div class="range-heading"><label for="projectile-diameter">Caliber / diameter</label><output class="range-value" id="diameter-value" for="projectile-diameter">5.56 <span class="unit">mm</span></output></div><input type="range" id="projectile-diameter" min="5.5" max="18.5" step="0.01" value="5.56"><div class="range-endpoints"><span>5.5 MM</span><span>18.5 MM</span></div></div>
+            <div class="ammo-field"><label class="field-label" for="projectile-type">Projectile construction</label><div class="select-wrap"><select id="projectile-type"><option value="fmj">Lead Core FMJ</option><option value="ap">Steel-Core AP</option><option value="jhp">Hollow Point JHP</option><option value="copper">Solid Copper</option><option value="frangible">Frangible</option></select><svg class="icon"><use href="#i-chevron"/></svg></div></div>
+            <div class="range-field"><div class="range-heading"><label for="barrel-modifier">Barrel length modifier</label><output class="range-value" id="barrel-value" for="barrel-modifier">100 <span class="unit">%</span></output></div><input type="range" id="barrel-modifier" min="80" max="120" step="1" value="100"><div class="range-endpoints"><span>SHORTER</span><span>LONGER</span></div></div>
+            <div class="ammo-field"><span class="field-label" id="fire-mode-label">Fire mode</span><div class="fire-mode" role="group" aria-labelledby="fire-mode-label"><button data-mode="single" class="active" aria-pressed="true">Single</button><button data-mode="burst" aria-pressed="false">3-round burst</button><button data-mode="auto" aria-pressed="false">Auto</button></div></div>
+            <div class="ammo-energy"><span>Muzzle energy</span><strong id="muzzle-energy">1,620 <small>J</small></strong></div><p class="ammo-note" id="ammo-note">All values are editable. Resistance and timing are illustrative, not calibrated test data.</p>
+          </section>
+        </div>
+        <div class="sidebar-foot"><svg class="icon"><use href="#i-info"/></svg><button id="disclaimer-open">An experiment, not a certification.</button></div>
+      </aside>
+      <section class="stage" id="stage" aria-label="Interactive 3D test range">
+        <canvas id="viewport" aria-label="3D test range. Drag to orbit, scroll to zoom, right-drag to pan. Click a target to aim." tabindex="0"></canvas>
+        <div class="stage-header"><div class="stage-heading"><div class="eyebrow">TEST CHAMBER / 01</div><h1>Your test bench.</h1><p>Build it. Fire it. See what holds.</p></div><div class="stage-tools"><button class="stage-tool" id="xray-toggle" aria-pressed="false" title="Cross-section / X-ray slice (X)"><svg class="icon"><use href="#i-cube"/></svg>X-ray slice</button><button class="stage-tool" id="follow-toggle" aria-pressed="false" title="Follow projectile in ultra slow motion (C)"><svg class="icon"><use href="#i-bullet"/></svg>Follow round</button></div></div>
+        <div class="camera-dock"><div class="camera-select"><svg class="icon"><use href="#i-cube"/></svg><label class="sr-only" for="camera-view">Camera view</label><select id="camera-view"><option value="perspective">Perspective</option><option value="front">Front view</option><option value="side">Side view</option></select></div><span class="camera-separator"></span><button class="icon-button" id="camera-reset" title="Recenter camera" aria-label="Recenter camera"><svg class="icon"><use href="#i-home"/></svg></button></div>
+        <section class="readout" id="readout" aria-label="Latest impact telemetry"><div class="readout-heading"><h2><svg class="icon"><use href="#i-impact"/></svg>IMPACT REPORT</h2><button class="collapse-button" id="readout-collapse" title="Collapse impact report" aria-label="Collapse impact report" aria-expanded="true"><svg class="icon"><use href="#i-chevron"/></svg></button></div><div class="readout-content"><div class="shot-label" id="shot-label">Waiting for the first shot</div><div class="verdict" id="verdict" data-state="ready" role="status">READY TO TEST</div><div class="metrics"><div><div class="metric-label">Impact velocity</div><div class="metric-value"><span id="impact-velocity">--</span><small>m/s</small></div></div><div><div class="metric-label">Impact energy</div><div class="metric-value"><span id="impact-energy">--</span><small>J</small></div></div><div><div class="metric-label">Peak backface</div><div class="metric-value"><span id="backface-value">--</span><small>mm</small></div></div><div><div class="metric-label">Layers penetrated</div><div class="metric-value"><span id="penetrated-value">0</span><span class="total" id="penetrated-total"> / 4</span></div></div></div><div class="readout-chart"><div class="chart-heading"><span>ENERGY ABSORBED</span><small>J</small></div><div id="energy-chart"></div></div><div class="readout-foot"><span id="retained-mass">MASS -- g</span><span id="yaw-value">YAW -- deg</span></div></div></section>
+        <div class="impact-toast" id="impact-toast" role="status"><svg class="icon"><use href="#i-check"/></svg><span id="toast-text"></span></div>
+        <div class="bottom-dock"><div class="inspect-strip"><div class="inspection-fields"><div class="inspection-field"><div class="range-heading"><label for="explode">Exploded view</label><output class="range-value" id="explode-value" for="explode">35%</output></div><input type="range" id="explode" min="0" max="100" value="35" step="1"></div><div class="inspection-field stand-field"><div class="range-heading"><button class="spin-button" id="spin-toggle" aria-pressed="false" title="Rotate the test stand"><svg class="icon"><use href="#i-rotate"/></svg>Test stand</button><output class="range-value" id="angle-value" for="stand-angle">0 deg</output></div><label class="sr-only" for="stand-angle">Test stand incidence angle</label><input type="range" id="stand-angle" min="-75" max="75" value="0" step="1"></div></div><div class="reset-actions"><button class="text-action" id="repair-armor" title="Repair armor and recover stopped rounds (R)"><svg class="icon"><use href="#i-repair"/></svg>Repair armor</button><button class="text-action" id="clear-debris" title="Clear all debris, trails, and casings"><svg class="icon"><use href="#i-clear"/></svg>Clear debris</button><button class="text-action" id="reset-gel" title="Reset gel, cavities, and wound channels"><svg class="icon"><use href="#i-gel"/></svg>Reset gel</button></div></div><div class="transport"><div class="playback-controls"><button class="play-button" id="play-pause" title="Pause simulation (Space)" aria-label="Pause simulation"><svg class="icon"><use href="#i-pause"/></svg></button><button class="play-button step-button" id="step-frame" title="Pause and step one frame (Right arrow)" aria-label="Step one frame"><svg class="icon"><use href="#i-step"/></svg></button><span class="transport-divider"></span><div class="speed-controls" role="group" aria-label="Simulation speed"><button class="speed-button" data-speed="0.05" aria-pressed="false" title="Ultra slow motion (1)">0.05x</button><button class="speed-button active" data-speed="0.2" aria-pressed="true" title="Slow motion (2)">0.2x</button><button class="speed-button" data-speed="1" aria-pressed="false" title="Real time (3)">1x</button></div></div><div class="transport-state"><i class="status-dot" id="play-status-dot"></i><span id="sim-state">SLOW &amp; STEADY</span></div><button class="fire-button" id="fire" disabled><svg class="icon"><use href="#i-target"/></svg><span id="fire-label">Fire round</span><kbd>F</kbd></button></div><div class="view-hints"><span><b>Drag to orbit</b><b>Scroll to zoom</b><b>Click a plate to aim</b><b>Right-drag to pan</b></span><span class="mono" id="round-count">000 ROUNDS FIRED</span></div></div>
+        <div class="loading" id="loading"><div class="loading-symbol"><svg class="icon"><use href="#i-logo"/></svg></div><h2>Preparing the test bench.</h2><p id="loading-detail">Weaving materials. Setting the lights.</p></div>
+        <div class="engine-error" id="engine-error" hidden><svg class="icon" style="width:34px;height:34px;color:var(--orange)"><use href="#i-cube"/></svg><h2>The bench needs a little help.</h2><p>Enable WebGL and check your connection to the Three.js CDN, then reload. All textures, models, and sounds are generated locally.</p><code id="error-message"></code><button id="retry">Reload the bench</button></div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>Illustrative physics. Not a predictor of real-world protection.</span><div class="footer-right"><span class="mono"><i class="status-dot"></i> SWEPT SOLVER / 960 Hz</span><span class="mono">100% PROCEDURAL ASSETS</span><span class="mono" id="fps-label">WEBGL / LOCAL</span></div></footer>
+  </div>
+  <dialog id="materials-dialog" aria-labelledby="materials-title"><div class="dialog-header"><div><div class="eyebrow">THE MATERIAL LIBRARY</div><h2 id="materials-title">Different layers. Different jobs.</h2></div><button class="icon-button" data-close-dialog aria-label="Close material guide"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>Nine procedural materials, each with its own visual response. Explore their interactions, not real-world equipment ratings.</p><table class="material-guide" aria-label="Material behaviors"><tbody id="material-guide-body"></tbody></table><p class="guide-note">Preset names are familiar reference labels only. Material resistance, fracture thresholds, and deformation are artistic approximations. Never use this sandbox to choose, design, or certify protective equipment.</p></div></dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-header"><div><div class="eyebrow">FIELD NOTES / QUICK START</div><h2 id="guide-title">Make a little controlled chaos.</h2></div><button class="icon-button" data-close-dialog aria-label="Close field notes"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>Pick an armor preset, tune a round, and click a plate to choose your impact point. Fire, slow things down, then pull the layers apart to see what happened.</p><div class="shortcut-list"><div>Fire / stop auto<kbd>F</kbd></div><div>Play / pause<kbd>Space</kbd></div><div>Step one frame<kbd>Right</kbd></div><div>Cross-section<kbd>X</kbd></div><div>Follow round<kbd>C</kbd></div><div>Repair armor<kbd>R</kbd></div><div>Time speeds<kbd>1 / 2 / 3</kbd></div><div>Stop / close<kbd>Esc</kbd></div></div><div class="guide-section"><h3>Look a little closer.</h3><p>Drag to orbit, right-drag to pan, and scroll to zoom. The exploded-view slider separates layers without changing their material thickness. Rotate the stand to explore glancing impacts. X-ray clips the right half of the target to reveal retained rounds and gel channels. Follow round automatically selects ultra slow motion.</p></div><div class="guide-section"><h3>What is being simulated?</h3><p>A fixed 240 Hz loop with four swept ballistic substeps prevents tunneling. Energy uses configured mass and velocity. Local tile damage, heuristic resistance, projectile mass loss and yaw, spring-damper deformation, cavity animation, and bouncing debris are visual game models, not engineering predictions. Flight and cavity timing are stretched for readability; displayed joules and m/s retain their SI meaning.</p></div><div class="guide-section"><h3>A clean bench, on your terms.</h3><p>Repair armor restores the stack. Clear debris removes shards, casings, and flying projectiles. Reset gel removes its channels and retained rounds. Changing a layer rebuilds and repairs the armor. Save build downloads the current configuration as JSON. Nothing leaves your browser.</p></div><p class="guide-note">No external models, images, fonts, or audio. Three.js and Tailwind are the only CDN dependencies. This is an educational toybox, not an armor test or medical model.</p></div></dialog>
+  <script>
+    document.getElementById('retry').addEventListener('click', () => location.reload());
+  </script>
+  <script type="module">
+    const $ = id => document.getElementById(id);
+    try {
+      const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+        import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/environments/RoomEnvironment.js')
+      ]);
+      await createLab(THREE, OrbitControls, RoomEnvironment);
+    } catch (error) {
+      console.error('Stratum initialization:', error);
+      $('loading').hidden = true;
+      $('engine-error').hidden = false;
+      $('error-message').textContent = error.message || 'Unable to initialize WebGL.';
+    }
+
+    async function createLab(THREE, OrbitControls, RoomEnvironment) {
+      const clamp = THREE.MathUtils.clamp;
+      const lerp = THREE.MathUtils.lerp;
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+      const Y_AXIS = V3(0, 1, 0);
+      const WORLD_SCALE = 4;
+      const TARGET_Y = 1.97;
+      const GEL = { width: 1.18, height: 1.57, depth: .82, z: -.32 };
+      const FIXED_DT = 1 / 240;
+      const SUBSTEPS = 4;
+      const FLIGHT_STRETCH = 24;
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let nextId = 1, simulationTime = 0, accumulator = 0, frameNumber = 0;
+      let lastRecord = null, activeFollow = null, cameraTween = null, toastTimer, rebuildTimer;
+      let scene, camera, renderer, controls, rig, armorRoot, gelGroup, gelMesh, gelDeformer, gelSlice;
+      let gunRig, gunStand, gunRecoil, muzzle, muzzleFlash, muzzleLight, reticle, shardInstances, casingInstances;
+      let shardCursor = 0, casingCursor = 0, followReturnAt = 0, spinDirection = 1;
+      const layerViews = new Map(), materialCache = new Map(), textureCache = new Map();
+      const projectiles = [], debris = [], casings = [], effects = [], cavities = [], channels = [], retainedRounds = [];
+      const dummy = new THREE.Object3D();
+      const slicePlane = new THREE.Plane(V3(-1, 0, 0), 0);
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const materials = {
+        aramid: { name: 'Kevlar / Aramid', short: 'Kevlar / Aramid', family: 'Woven fiber', kind: 'weave', color: '#827e60', density: 1440, resistance: 48, roughness: .88, soft: true, stretch: 1.1, description: 'Cross-woven fibers stretch, bulge, and catch deformed projectiles. Watch the rear surface rebound.' },
+        pe: { name: 'UHMWPE', short: 'UHMWPE', family: 'Fiber composite', kind: 'fiber', color: '#d8d8c5', density: 970, resistance: 65, roughness: .57, soft: true, stretch: .85, description: 'A pale, fibrous composite with a silky sheen and progressive backface deformation.' },
+        alumina: { name: 'Alumina Ceramic', short: 'Alumina ceramic', family: 'Ceramic', kind: 'ceramic', color: '#d9d5c4', density: 3900, resistance: 175, roughness: .91, ceramic: true, description: 'A matte strike face with localized fracture. Repeated hits weaken the same tile, not the whole stack.' },
+        boron: { name: 'Boron Carbide', short: 'Boron carbide', family: 'Ceramic', kind: 'ceramic', color: '#939e89', density: 2520, resistance: 235, roughness: .86, ceramic: true, description: 'A sage-colored sintered ceramic. Explore a sharp local shard cone and persistent tile damage.' },
+        steel: { name: 'Hardened Steel AR500', short: 'AR500 steel', family: 'Hardened metal', kind: 'brushed', color: '#78827c', density: 7850, resistance: 245, roughness: .42, metalness: .88, hard: true, description: 'Brushed hard metal produces radial spall and glancing ricochets. Nearby fibrous liners can intercept fragments.' },
+        titanium: { name: 'Titanium', short: 'Titanium', family: 'Light metal', kind: 'brushed', color: '#a9afa6', density: 4500, resistance: 158, roughness: .48, metalness: .8, hard: true, description: 'A lighter brushed metal with dents, retained projectiles, and angle-dependent ricochet behavior.' },
+        rubber: { name: 'Rubber Trauma Pad', short: 'Rubber trauma pad', family: 'Elastomer', kind: 'rubber', color: '#444c42', density: 1100, resistance: 11, roughness: .97, soft: true, stretch: 1.45, description: 'A soft, matte backing that visibly flexes and intercepts small debris in the illustrative solver.' },
+        spall: { name: 'Spall Liner', short: 'Spall liner', family: 'Woven catcher', kind: 'weave', color: '#606958', density: 1300, resistance: 25, roughness: .93, soft: true, stretch: 1.2, description: 'A woven fragment catcher. Move it next to a metal plate and watch secondary debris interactions.' },
+        air: { name: 'Air Gap', short: 'Air gap', family: 'Empty space', kind: 'paint', color: '#d6dfcd', density: 0, resistance: 0, roughness: 1, description: 'A transparent spacing guide. Adds no resistance and lets you inspect a separated stack.' }
+      };
+      const surfaceDefinitions = {
+        floor: { kind: 'concrete', color: '#cdd2c5', roughness: .97 },
+        wall: { kind: 'concrete', color: '#e3e5db', roughness: .95 },
+        wood: { kind: 'wood', color: '#b8a184', roughness: .79 },
+        dark: { kind: 'rubber', color: '#414b40', roughness: .72, metalness: .25 },
+        silver: { kind: 'brushed', color: '#abb3a4', roughness: .39, metalness: .8 },
+        brass: { kind: 'brushed', color: '#cba36a', roughness: .32, metalness: .86 },
+        copper: { kind: 'brushed', color: '#bf8a61', roughness: .31, metalness: .87 },
+        orange: { kind: 'paint', color: '#d97b4b', roughness: .58, metalness: .05 },
+        gel: { kind: 'gel', color: '#fff3cc', roughness: .15 },
+        white: { kind: 'paint', color: '#eceee4', roughness: .68 }
+      };
+      const makeLayer = (material, thickness, hex = false) => ({ id: nextId++, material, thickness, width: 250, height: 300, hex });
+      const armorPresets = {
+        iv: () => [makeLayer('boron', 10, true), makeLayer('pe', 12), makeLayer('aramid', 6), makeLayer('rubber', 4)],
+        iiia: () => [makeLayer('aramid', 8), makeLayer('aramid', 8), makeLayer('rubber', 4)],
+        pe: () => [makeLayer('pe', 18), makeLayer('pe', 12), makeLayer('rubber', 3)],
+        steel: () => [makeLayer('spall', 4), makeLayer('steel', 8), makeLayer('rubber', 5)],
+        junk: () => [makeLayer('titanium', 2), makeLayer('air', 10), makeLayer('steel', 3), makeLayer('rubber', 12), makeLayer('aramid', 4)]
+      };
+      const weapons = {
+        '9mm': { name: '9mm Compact Pistol', velocity: 370, mass: 8, diameter: 9, pellets: 1, length: .54 },
+        '556': { name: '5.56mm Carbine', velocity: 900, mass: 4, diameter: 5.56, pellets: 1, length: .96 },
+        '762': { name: '7.62x51mm DMR', velocity: 820, mass: 9.5, diameter: 7.62, pellets: 1, length: 1.12 },
+        buck: { name: '12-Gauge / 00 Buck', velocity: 400, mass: 32, diameter: 8.4, pellets: 8, length: 1.03 },
+        slug: { name: '12-Gauge / Slug', velocity: 450, mass: 28, diameter: 18.5, pellets: 1, length: 1.03 },
+        '50': { name: '.50 BMG Anti-Materiel', velocity: 890, mass: 46, diameter: 12.7, pellets: 1, length: 1.36 }
+      };
+      const state = { layers: armorPresets.iv(), selected: 0, armorPreset: 'iv', weapon: '556', velocity: 900, mass: 4, diameter: 5.56, barrel: 100, type: 'fmj', mode: 'single', explode: .35, angle: 0, spin: false, xray: false, follow: false, sound: true, playing: true, speed: .2, auto: false, burstLeft: 0, nextShot: 0, shotCount: 0, aim: { x: 0, y: .025 }, ready: false };
+
+      // Procedural Texture Generator
+      // Every physical surface has locally generated albedo, tangent-space normal, and roughness maps.
+      function seeded(seed) {
+        let s = seed >>> 0;
+        return () => ((s = Math.imul(1664525, s) + 1013904223 >>> 0) / 4294967296);
+      }
+      function canvasTexture(canvas, color = false) {
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        return texture;
+      }
+      function makeSurface(key) {
+        if (textureCache.has(key)) return textureCache.get(key);
+        const def = materials[key] || surfaceDefinitions[key];
+        const n = innerWidth > 700 && ['weave', 'fiber', 'ceramic', 'brushed'].includes(def.kind) ? 1024 : 512;
+        const canvases = Array.from({ length: 3 }, () => Object.assign(document.createElement('canvas'), { width: n, height: n }));
+        const [albedo, height, rough] = canvases.map(c => c.getContext('2d', { willReadFrequently: true }));
+        const colorData = albedo.createImageData(n, n), heightData = height.createImageData(n, n), roughData = rough.createImageData(n, n);
+        const hex = parseInt(def.color.slice(1), 16), rgb = [hex >> 16, hex >> 8 & 255, hex & 255];
+        const noise = seeded(key.split('').reduce((s, c) => s + c.charCodeAt(0), 17));
+        const sinX = new Float32Array(n), sinY = new Float32Array(n);
+        for (let i = 0; i < n; i++) { sinX[i] = Math.sin(i * Math.PI / 4); sinY[i] = Math.sin(i * .84); }
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+          const index = (y * n + x) * 4, grain = noise() - .5;
+          let h = .5 + grain * .1, shade = grain * 8, r = .82 + grain * .1;
+          if (def.kind === 'weave' || def.kind === 'fiber') {
+            const warp = ((x >> 3) + (y >> 3)) % 2;
+            const thread = warp ? sinX[x] : sinX[y];
+            h += thread * .18 + Math.sin((warp ? y : x) * 2.8) * .025;
+            shade += thread * (def.kind === 'fiber' ? 7 : 13);
+            r = .75 + thread * .12 + grain * .07;
+          } else if (def.kind === 'brushed') {
+            const line = sinY[y] * .4 + Math.sin(y * 2.7) * .15;
+            h += line * .075; shade += line * 10; r = .55 + line * .17 + grain * .15;
+          } else if (def.kind === 'wood') {
+            const grainLine = Math.sin(x * .16 + Math.sin(y * .018) * 1.3) + .3 * Math.sin(x * .47 + y * .002);
+            h += grainLine * .055; shade += grainLine * 8; r = .76 + grainLine * .06;
+          } else if (def.kind === 'concrete') {
+            const pore = grain < -.47 ? -.25 : 0;
+            h += pore; shade += pore * 30; r = .89 + grain * .08;
+          } else if (def.kind === 'ceramic') {
+            h = .5 + grain * .045; shade = grain * 5; r = .88 + grain * .08;
+          } else if (def.kind === 'rubber') {
+            h = .5 + grain * .14; shade = grain * 5; r = .94 + grain * .04;
+          } else if (def.kind === 'gel') {
+            h = .5 + grain * .008; shade = grain * 1.5; r = .23 + grain * .025;
+          }
+          colorData.data[index] = clamp(rgb[0] + shade, 0, 255);
+          colorData.data[index + 1] = clamp(rgb[1] + shade, 0, 255);
+          colorData.data[index + 2] = clamp(rgb[2] + shade, 0, 255);
+          colorData.data[index + 3] = 255;
+          for (let c = 0; c < 3; c++) { heightData.data[index + c] = h * 255; roughData.data[index + c] = r * 255; }
+          heightData.data[index + 3] = roughData.data[index + 3] = 255;
+        }
+        albedo.putImageData(colorData, 0, 0); height.putImageData(heightData, 0, 0); rough.putImageData(roughData, 0, 0);
+        if (def.kind === 'ceramic') {
+          const radius = n / 19, dx = Math.sqrt(3) * radius, dy = 1.5 * radius;
+          for (let row = -1; row < n / dy + 1; row++) for (let col = -1; col < n / dx + 1; col++) {
+            const cx = col * dx + (row % 2) * dx / 2, cy = row * dy;
+            for (const [ctx, stroke] of [[albedo, '#73796538'], [height, '#6d6d6d'], [rough, '#f0f0f0']]) {
+              ctx.beginPath();
+              for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + Math.PI / 6; const px = cx + radius * Math.cos(a), py = cy + radius * Math.sin(a); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+              ctx.closePath(); ctx.lineWidth = n / 580; ctx.strokeStyle = stroke; ctx.stroke();
+            }
+          }
+        }
+        const hPixels = height.getImageData(0, 0, n, n).data;
+        const normalData = height.createImageData(n, n);
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+          const i = (y * n + x) * 4;
+          const nx = (hPixels[(y * n + (x + n - 1) % n) * 4] - hPixels[(y * n + (x + 1) % n) * 4]) / 180;
+          const ny = (hPixels[(((y + n - 1) % n) * n + x) * 4] - hPixels[(((y + 1) % n) * n + x) * 4]) / 180;
+          const inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+          normalData.data[i] = (nx * inv * .5 + .5) * 255;
+          normalData.data[i + 1] = (ny * inv * .5 + .5) * 255;
+          normalData.data[i + 2] = (inv * .5 + .5) * 255; normalData.data[i + 3] = 255;
+        }
+        height.putImageData(normalData, 0, 0);
+        const result = { map: canvasTexture(canvases[0], true), normalMap: canvasTexture(canvases[1]), roughnessMap: canvasTexture(canvases[2]) };
+        textureCache.set(key, result);
+        return result;
+      }
+      function getMaterial(key) {
+        if (materialCache.has(key)) return materialCache.get(key);
+        const def = materials[key] || surfaceDefinitions[key];
+        const mat = new THREE.MeshPhysicalMaterial({ ...makeSurface(key), roughness: def.roughness, metalness: def.metalness || 0, normalScale: new THREE.Vector2(.45, .45), envMapIntensity: .75 });
+        if (def.kind === 'weave' || def.kind === 'fiber') { mat.sheen = .7; mat.sheenColor = new THREE.Color('#e1dcc7'); mat.sheenRoughness = .65; }
+        if (key === 'gel') { mat.transmission = .9; mat.thickness = .65; mat.ior = 1.36; mat.attenuationColor = new THREE.Color('#e2a744'); mat.attenuationDistance = 1.05; mat.clearcoat = .8; mat.clearcoatRoughness = .13; mat.roughness = .2; mat.side = THREE.DoubleSide; }
+        materialCache.set(key, mat);
+        return mat;
+      }
+      function ownMaterial(key) { const m = getMaterial(key).clone(); m.userData.owned = true; m.clipShadows = true; return m; }
+      function makeCanvasMap(width, height, draw) {
+        const c = Object.assign(document.createElement('canvas'), { width, height }); draw(c.getContext('2d'), width, height);
+        return canvasTexture(c, true);
+      }
+      const spriteMaps = {};
+      function generateSprites() {
+        spriteMaps.flash = makeCanvasMap(256, 256, (ctx, w, h) => {
+          const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 120);
+          g.addColorStop(0, '#ffffff'); g.addColorStop(.16, '#fff9c6'); g.addColorStop(.38, '#ffd086dd'); g.addColorStop(.7, '#f08b392f'); g.addColorStop(1, '#ee712000');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 7; i++) { ctx.save(); ctx.translate(128, 128); ctx.rotate(i * Math.PI * 2 / 7); ctx.fillStyle = '#ffd37a75'; ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(0, -124); ctx.lineTo(12, 0); ctx.fill(); ctx.restore(); }
+        });
+        spriteMaps.crack = makeCanvasMap(512, 512, ctx => {
+          const noise = seeded(81); const g = ctx.createRadialGradient(256, 256, 0, 256, 256, 160);
+          g.addColorStop(0, '#323b2bcc'); g.addColorStop(.18, '#47513bb8'); g.addColorStop(.45, '#53604440'); g.addColorStop(1, '#53604400'); ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+          for (let i = 0; i < 12; i++) { const angle = i * Math.PI * 2 / 12 + noise() * .3; ctx.beginPath(); ctx.moveTo(256, 256); for (let s = 1; s < 8; s++) { const r = s * (13 + noise() * 12), a = angle + (noise() - .5) * .22; ctx.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); } ctx.strokeStyle = '#36402da8'; ctx.lineWidth = 1.5 + noise() * 2; ctx.stroke(); }
+        });
+        spriteMaps.hole = makeCanvasMap(256, 256, ctx => {
+          const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 100); g.addColorStop(0, '#202b20f8'); g.addColorStop(.27, '#283125ef'); g.addColorStop(.32, '#a28d68b0'); g.addColorStop(.42, '#62674a50'); g.addColorStop(1, '#62674a00'); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+          ctx.strokeStyle = '#cad2bc77'; ctx.lineWidth = 1;
+          for (let i = 0; i < 18; i++) { const a = i * 2.4; ctx.beginPath(); ctx.moveTo(128 + Math.sin(a) * 30, 128 + Math.cos(a) * 30); ctx.lineTo(128 + Math.sin(a) * 85, 128 + Math.cos(a) * 85); ctx.stroke(); }
+        });
+        spriteMaps.shadow = makeCanvasMap(256, 256, ctx => { const g = ctx.createRadialGradient(128, 128, 20, 128, 128, 128); g.addColorStop(0, '#27321b55'); g.addColorStop(.5, '#27321b25'); g.addColorStop(1, '#27321b00'); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256); });
+      }
+      function roundedBox(width, height, depth, radius, detailed = false) {
+        const geo = new THREE.BoxGeometry(width, height, depth, detailed ? 20 : 6, detailed ? 26 : 8, detailed ? 6 : 2);
+        const positions = geo.attributes.position;
+        const actualRadius = Math.min(radius, width / 2, height / 2, depth / 2);
+        const inner = V3(width / 2 - actualRadius, height / 2 - actualRadius, depth / 2 - actualRadius);
+        const p = V3(), q = V3();
+        for (let i = 0; i < positions.count; i++) {
+          p.fromBufferAttribute(positions, i);
+          q.set(clamp(p.x, -inner.x, inner.x), clamp(p.y, -inner.y, inner.y), clamp(p.z, -inner.z, inner.z));
+          const delta = p.clone().sub(q).normalize().multiplyScalar(actualRadius);
+          p.copy(q).add(delta); positions.setXYZ(i, p.x, p.y, p.z);
+        }
+        geo.computeVertexNormals(); return geo;
+      }
+      function armorGeometry(width, height, depth, soft) {
+        const geo = roundedBox(width, height, depth, .035, soft);
+        const p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const y = p.getY(i), shoulder = clamp((y / height - .23) / .27, 0, 1);
+          p.setX(i, p.getX(i) * (1 - shoulder * .25));
+        }
+        geo.computeVertexNormals(); return geo;
+      }
+
+      // Soft-Body Mesh Deformer
+      // Per-vertex radial impulses integrate into a damped elastic rest shape.
+      class SoftBodyDeformer {
+        constructor(mesh, width, height, depth, isGel = false) {
+          this.mesh = mesh; this.width = width; this.height = height; this.depth = depth; this.isGel = isGel;
+          this.base = new Float32Array(mesh.geometry.attributes.position.array);
+          this.offset = new Float32Array(this.base.length); this.velocity = new Float32Array(this.base.length);
+          this.active = false; this.dirty = false;
+        }
+        impulse(x, y, amplitude, radius) {
+          for (let i = 0; i < this.base.length; i += 3) {
+            const dx = this.base[i] - x, dy = this.base[i + 1] - y;
+            const weight = Math.exp(-(dx * dx + dy * dy) / (radius * radius));
+            const face = this.isGel ? 1 : (this.base[i + 2] < 0 ? 1 : .27);
+            this.velocity[i + 2] -= amplitude * weight * 13 * face;
+            if (this.isGel) { const r = Math.max(.05, Math.hypot(dx, dy)); this.velocity[i] += dx / r * amplitude * weight * 10; this.velocity[i + 1] += dy / r * amplitude * weight * 10; }
+          }
+          this.active = true;
+        }
+        update(dt) {
+          if (!this.active) return;
+          const stiffness = this.isGel ? 105 : 175, damping = this.isGel ? 6.8 : 13.5;
+          let activity = 0;
+          for (let i = 0; i < this.offset.length; i++) {
+            this.velocity[i] += (-stiffness * this.offset[i] - damping * this.velocity[i]) * dt;
+            this.offset[i] += this.velocity[i] * dt;
+            activity += Math.abs(this.velocity[i]) + Math.abs(this.offset[i]);
+          }
+          this.dirty = true; this.active = activity > .001;
+        }
+        upload() {
+          if (!this.dirty) return;
+          const p = this.mesh.geometry.attributes.position;
+          for (let i = 0; i < this.base.length; i++) p.array[i] = this.base[i] + this.offset[i];
+          p.needsUpdate = true;
+          if (frameNumber % 2 === 0 || !this.active) this.mesh.geometry.computeVertexNormals();
+          this.dirty = false;
+        }
+        reset() {
+          this.offset.fill(0); this.velocity.fill(0); this.mesh.geometry.attributes.position.array.set(this.base);
+          this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.computeVertexNormals(); this.active = this.dirty = false;
+        }
+      }
+
+      // Audio Synthesizer
+      // Noise bursts, pitched transients, and a short reflection are synthesized on demand.
+      class AudioSynthesizer {
+        constructor() { this.context = null; this.master = null; this.noise = null; }
+        init() {
+          if (!state.sound) return false;
+          if (!this.context) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return false;
+            this.context = new AudioContext();
+            this.master = this.context.createGain(); this.master.gain.value = .32;
+            const limiter = this.context.createDynamicsCompressor(); limiter.threshold.value = -16; limiter.ratio.value = 8;
+            this.master.connect(limiter); limiter.connect(this.context.destination);
+            this.noise = this.context.createBuffer(1, this.context.sampleRate, this.context.sampleRate);
+            const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          }
+          if (this.context.state === 'suspended') this.context.resume().catch(() => {});
+          return true;
+        }
+        noiseBurst(when, duration, frequency, gain, type = 'bandpass') {
+          const ctx = this.context, source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), envelope = ctx.createGain();
+          source.buffer = this.noise; filter.type = type; filter.frequency.value = frequency; filter.Q.value = .7;
+          envelope.gain.setValueAtTime(.0001, when); envelope.gain.exponentialRampToValueAtTime(Math.max(.001, gain), when + .0015); envelope.gain.exponentialRampToValueAtTime(.0001, when + duration);
+          source.connect(filter); filter.connect(envelope); envelope.connect(this.master); source.start(when, Math.random() * .5); source.stop(when + duration + .02);
+          source.onended = () => { source.disconnect(); filter.disconnect(); envelope.disconnect(); };
+        }
+        tone(when, frequency, endFrequency, duration, gain, type = 'sine') {
+          const ctx = this.context, oscillator = ctx.createOscillator(), envelope = ctx.createGain(); oscillator.type = type;
+          oscillator.frequency.setValueAtTime(frequency, when); oscillator.frequency.exponentialRampToValueAtTime(endFrequency, when + duration);
+          envelope.gain.setValueAtTime(gain, when); envelope.gain.exponentialRampToValueAtTime(.0001, when + duration);
+          oscillator.connect(envelope); envelope.connect(this.master); oscillator.start(when); oscillator.stop(when + duration + .01);
+          oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+        }
+        shoot(velocity) {
+          if (!this.init()) return;
+          const t = this.context.currentTime;
+          this.noiseBurst(t, .13, 1200, .65); this.noiseBurst(t + .045, .2, 650, .12, 'lowpass'); this.tone(t, 120, 38, .15, .42, 'triangle');
+          if (velocity > 343) this.noiseBurst(t + .018, .032, 6300, .3, 'highpass');
+        }
+        impact(kind, energy) {
+          if (!this.init()) return;
+          const t = this.context.currentTime, volume = clamp(Math.sqrt(energy) / 65, .08, .7);
+          if (kind === 'brushed') { this.tone(t, 2200, 1750, .22, volume * .25); this.tone(t, 3700, 3400, .13, volume * .12); this.noiseBurst(t, .085, 4200, volume * .3); }
+          else if (kind === 'ceramic') { this.noiseBurst(t, .19, 4700, volume * .55, 'highpass'); this.tone(t, 3100, 700, .09, volume * .11); }
+          else { this.noiseBurst(t, .1, 420, volume * .6, 'lowpass'); this.tone(t, 95, 45, .12, volume * .3); }
+        }
+      }
+      const audio = new AudioSynthesizer();
+
+      function addMesh(geometry, material, parent, x = 0, y = 0, z = 0) {
+        const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+      }
+      function labelPlane(text, subtext, width = 2.1) {
+        const map = makeCanvasMap(1024, 512, ctx => {
+          ctx.fillStyle = '#6a745c'; ctx.font = '500 225px Arial'; ctx.fillText(text, 34, 280);
+          ctx.fillStyle = '#879174'; ctx.font = '23px monospace'; ctx.fillText(subtext, 43, 353);
+          ctx.fillRect(44, 392, 160, 3);
+        });
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(width, width / 2), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false })); return plane;
+      }
+      function buildWorld() {
+        scene = new THREE.Scene(); scene.background = new THREE.Color('#e6e9df'); scene.fog = new THREE.Fog('#e4e8dc', 13, 33);
+        camera = new THREE.PerspectiveCamera(37, 1, .035, 70); camera.position.set(4.4, 3.25, 7.4);
+        controls = new OrbitControls(camera, renderer.domElement); controls.target.set(-.22, 1.63, .5); controls.enableDamping = true; controls.dampingFactor = .075; controls.minDistance = 1.5; controls.maxDistance = 15; controls.maxPolarAngle = Math.PI / 2 - .025; controls.minPolarAngle = .12; controls.rotateSpeed = .68; controls.panSpeed = .65; controls.zoomSpeed = .85;
+        controls.addEventListener('start', () => { if (state.follow && activeFollow) setFollow(false, true); cameraTween = null; });
+        const roomEnvironment = new RoomEnvironment(); const pmrem = new THREE.PMREMGenerator(renderer);
+        const environment = pmrem.fromScene(roomEnvironment, .04); scene.environment = environment.texture; pmrem.dispose(); roomEnvironment.dispose();
+        scene.add(new THREE.HemisphereLight('#fff9e9', '#a6b296', 2.1));
+        const key = new THREE.DirectionalLight('#fff8e7', 3.7); key.position.set(-3, 7, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = -5; key.shadow.camera.right = 5; key.shadow.camera.top = 5; key.shadow.camera.bottom = -5; key.shadow.camera.near = .5; key.shadow.camera.far = 20; key.shadow.bias = -.0003; key.shadow.normalBias = .018; key.shadow.radius = 3; key.target.position.set(0, 1, 0); scene.add(key, key.target);
+        const fill = new THREE.DirectionalLight('#e8f1dc', 1.6); fill.position.set(4, 3, -2); scene.add(fill);
+        const floorMat = ownMaterial('floor'); for (const key of ['map', 'normalMap', 'roughnessMap']) { floorMat[key] = floorMat[key].clone(); floorMat[key].repeat.set(12, 12); }
+        const floor = addMesh(new THREE.PlaneGeometry(40, 40), floorMat, scene); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+        const floorGrid = new THREE.GridHelper(32, 64, '#aab69a', '#aeb99f'); floorGrid.position.y = .002; floorGrid.material.transparent = true; floorGrid.material.opacity = .12; floorGrid.material.depthWrite = false; scene.add(floorGrid);
+        addMesh(new THREE.BoxGeometry(14, 5.2, .2), getMaterial('wall'), scene, 0, 2.6, -4.4);
+        addMesh(new THREE.BoxGeometry(12.9, 3.85, .1), getMaterial('dark'), scene, 0, 2.2, -4.25);
+        const slatPositions = [];
+        for (let x = -6.4; x < 6.4; x += .105) if (Math.abs(x) > 1.88) slatPositions.push(x);
+        const slats = new THREE.InstancedMesh(new THREE.BoxGeometry(.067, 3.86, .16), getMaterial('wood'), slatPositions.length); slats.castShadow = slats.receiveShadow = true;
+        slatPositions.forEach((x, i) => { dummy.position.set(x, 2.2, -4.12); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); slats.setMatrixAt(i, dummy.matrix); }); scene.add(slats);
+        const backMat = ownMaterial('wall');
+        backMat.map = makeCanvasMap(1024, 1024, ctx => {
+          ctx.fillStyle = '#cfd6c5'; ctx.fillRect(0, 0, 1024, 1024);
+          for (let x = 0; x <= 1024; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1024); ctx.moveTo(0, x); ctx.lineTo(1024, x); ctx.strokeStyle = x % 128 ? '#a7b39825' : '#9ba98a42'; ctx.lineWidth = 1; ctx.stroke(); }
+          ctx.strokeStyle = '#a3af9244'; ctx.lineWidth = 2;
+          for (const r of [95, 195, 295]) { ctx.beginPath(); ctx.arc(512, 512, r, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.fillStyle = '#99a989'; ctx.font = '16px monospace'; ctx.fillText('STRATUM / CONTROLLED MATERIAL TESTING', 35, 63); ctx.fillText('RANGE 01', 35, 985);
+        });
+        addMesh(new THREE.BoxGeometry(3.75, 3.6, .17), backMat, scene, 0, 2.22, -4.07);
+        for (const x of [-1.8, 1.8]) for (const y of [.54, 3.9]) addMesh(new THREE.BoxGeometry(.05, .12, .04), getMaterial('silver'), scene, x, y, -3.968);
+        const wallNumber = labelPlane('01', 'THE MATERIAL TEST RANGE', 2.2); wallNumber.position.set(3.42, 2.8, -4.015); scene.add(wallNumber);
+        const wallBrand = labelPlane('S /', 'LAYER BY LAYER.', 2); wallBrand.position.set(-3.5, 2.8, -4.015); scene.add(wallBrand);
+        addMesh(new THREE.BoxGeometry(.15, 4.4, 10), getMaterial('wall'), scene, -6.6, 2.2, .4);
+        const ceiling = addMesh(new THREE.PlaneGeometry(14, 11), getMaterial('white'), scene, 0, 4.82, .7); ceiling.rotation.x = Math.PI / 2; ceiling.castShadow = ceiling.receiveShadow = false;
+        for (const x of [-2.35, 2.35]) {
+          addMesh(new THREE.BoxGeometry(1.28, .11, 2.3), getMaterial('silver'), scene, x, 4.78, -.25);
+          const lightMat = ownMaterial('white'); lightMat.emissive.set('#fff5d9'); lightMat.emissiveIntensity = 1.6;
+          addMesh(new THREE.BoxGeometry(1.15, .018, 2.17), lightMat, scene, x, 4.714, -.25);
+        }
+        const contact = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), new THREE.MeshBasicMaterial({ map: spriteMaps.shadow, transparent: true, depthWrite: false, opacity: .7 })); contact.rotation.x = -Math.PI / 2; contact.position.y = .005; scene.add(contact);
+        for (const x of [-1.32, 1.32]) for (const z of [-1.32, 1.32]) {
+          addMesh(new THREE.BoxGeometry(.24, .006, .026), getMaterial('orange'), scene, x - Math.sign(x) * .1, .009, z);
+          addMesh(new THREE.BoxGeometry(.026, .006, .24), getMaterial('orange'), scene, x, .009, z - Math.sign(z) * .1);
+        }
+        rig = new THREE.Group(); scene.add(rig);
+        addMesh(new THREE.CylinderGeometry(.79, .86, .17, 80), getMaterial('dark'), rig, 0, .11, 0);
+        addMesh(new THREE.CylinderGeometry(.79, .79, .035, 80), getMaterial('silver'), rig, 0, .206, 0);
+        addMesh(new THREE.CylinderGeometry(.695, .695, .038, 80), getMaterial('dark'), rig, 0, .24, 0);
+        const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(.008, .003, .028), getMaterial('white'), 60);
+        for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; dummy.position.set(Math.sin(a) * .745, .226, Math.cos(a) * .745); dummy.rotation.set(0, a, 0); dummy.scale.set(1, 1, i % 5 ? 1 : 2); dummy.updateMatrix(); ticks.setMatrixAt(i, dummy.matrix); } rig.add(ticks);
+        addMesh(new THREE.BoxGeometry(.017, .004, .07), getMaterial('orange'), rig, 0, .23, .745);
+        addMesh(new THREE.CylinderGeometry(.095, .12, .86, 24), getMaterial('silver'), rig, 0, .69, -.2);
+        addMesh(new THREE.CylinderGeometry(.17, .17, .08, 32), getMaterial('dark'), rig, 0, .3, -.2);
+        addMesh(roundedBox(1.42, .075, 1.06, .02), getMaterial('dark'), rig, 0, 1.135, -.14);
+        for (const x of [-.635, .635]) {
+          addMesh(new THREE.BoxGeometry(.048, 1.78, .055), getMaterial('silver'), rig, x, 1.98, -.73);
+          addMesh(roundedBox(.09, .12, .14, .015), getMaterial('dark'), rig, x, 2.8, -.7);
+        }
+        addMesh(new THREE.BoxGeometry(1.34, .045, .055), getMaterial('silver'), rig, 0, 2.86, -.73);
+        gelGroup = new THREE.Group(); gelGroup.position.set(0, TARGET_Y, GEL.z); rig.add(gelGroup);
+        gelMesh = addMesh(roundedBox(GEL.width, GEL.height, GEL.depth, .085, true), ownMaterial('gel'), gelGroup);
+        gelMesh.renderOrder = 2; gelMesh.castShadow = false; gelMesh.material.depthWrite = false; gelMesh.userData.target = 'gel';
+        gelDeformer = new SoftBodyDeformer(gelMesh, GEL.width, GEL.height, GEL.depth, true);
+        const gridPoints = [];
+        for (let z = -GEL.depth / 2 + .1; z < GEL.depth / 2; z += .14) {
+          for (let x = -.5; x <= .51; x += .125) gridPoints.push(x, -.68, z, x, .68, z);
+          for (let y = -.675; y <= .69; y += .135) gridPoints.push(-.51, y, z, .51, y, z);
+        }
+        const gridGeo = new THREE.BufferGeometry(); gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPoints, 3));
+        const depthGrid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: '#b58c43', transparent: true, opacity: .14, depthWrite: false })); depthGrid.renderOrder = 3; gelGroup.add(depthGrid);
+        const sliceMat = ownMaterial('gel'); sliceMat.transmission = 0; sliceMat.transparent = true; sliceMat.opacity = .14; sliceMat.side = THREE.DoubleSide; sliceMat.depthWrite = false;
+        gelSlice = new THREE.Mesh(new THREE.PlaneGeometry(GEL.depth, GEL.height - .04), sliceMat); gelSlice.rotation.y = Math.PI / 2; gelSlice.position.x = .035; gelSlice.visible = false; gelGroup.add(gelSlice);
+        armorRoot = new THREE.Group(); armorRoot.position.y = TARGET_Y; rig.add(armorRoot);
+        reticle = new THREE.Group();
+        const reticleMat = new THREE.MeshBasicMaterial({ color: '#ee8b56', transparent: true, opacity: .94, depthTest: true });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(.041, .0028, 6, 36), reticleMat); reticle.add(ring);
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; const line = new THREE.Mesh(new THREE.BoxGeometry(.021, .002, .001), reticleMat); line.position.set(Math.cos(a) * .062, Math.sin(a) * .062, 0); line.rotation.z = a; reticle.add(line); }
+        armorRoot.add(reticle);
+        buildGun();
+        buildParticlePools();
+      }
+      function disposeTree(root) {
+        const geometries = new Set(), ownedMaterials = new Set();
+        root.traverse(object => {
+          if (object.geometry && !object.userData.sharedGeometry) geometries.add(object.geometry);
+          if (object.material) for (const m of (Array.isArray(object.material) ? object.material : [object.material])) if (m.userData.owned) ownedMaterials.add(m);
+        });
+        geometries.forEach(g => g.dispose()); ownedMaterials.forEach(m => m.dispose()); root.removeFromParent();
+      }
+      function insidePlate(x, y, width, height, padding = 0) {
+        if (Math.abs(y) > height / 2 - padding) return false;
+        const shoulder = clamp((y / height - .23) / .27, 0, 1);
+        return Math.abs(x) < width / 2 * (1 - shoulder * .25) - padding;
+      }
+      function rebuildArmor() {
+        clearFlyingProjectiles();
+        for (let i = retainedRounds.length - 1; i >= 0; i--) if (retainedRounds[i].where === 'armor') { retainedRounds[i].mesh.removeFromParent(); retainedRounds.splice(i, 1); }
+        layerViews.forEach(view => disposeTree(view.group)); layerViews.clear();
+        let cursor = .245;
+        for (let i = state.layers.length - 1; i >= 0; i--) {
+          const layer = state.layers[i], def = materials[layer.material];
+          const width = layer.width / 1000 * WORLD_SCALE, height = layer.height / 1000 * WORLD_SCALE, depth = layer.thickness / 1000 * WORLD_SCALE;
+          const group = new THREE.Group(); armorRoot.add(group);
+          const material = ownMaterial(layer.material);
+          const mesh = addMesh(armorGeometry(width, height, depth, !!def.soft), material, group);
+          mesh.userData.layerId = layer.id;
+          const internals = new THREE.Group(); internals.visible = state.xray; group.add(internals);
+          const view = { layer, group, mesh, material, width, height, depth, baseZ: cursor + depth / 2, desiredZ: 0, tiles: [], damage: new Map(), totalAbsorbed: 0, deformer: null, marks: [], internals };
+          if (def.soft) view.deformer = new SoftBodyDeformer(mesh, width, height, depth);
+          if (layer.material === 'air') { material.transparent = true; material.opacity = .065; material.depthWrite = false; mesh.castShadow = false; const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 25), new THREE.LineBasicMaterial({ color: '#b2bfa1', transparent: true, opacity: .4 })); group.add(edges); }
+          if (def.ceramic && layer.hex) {
+            material.color.set('#777d69');
+            const tileMaterial = ownMaterial(layer.material);
+            const radius = .078, dx = Math.sqrt(3) * radius, dy = radius * 1.5;
+            const tileGeo = new THREE.CylinderGeometry(radius * .965, radius * .965, Math.max(.008, depth * .21), 6);
+            for (let row = -8; row <= 8; row++) for (let col = -6; col <= 6; col++) {
+              const x = col * dx + (Math.abs(row) % 2) * dx / 2, y = row * dy;
+              if (!insidePlate(x, y, width, height, radius * .72)) continue;
+              const tile = addMesh(tileGeo, tileMaterial, group, x, y, depth / 2 + .001); tile.rotation.x = Math.PI / 2; tile.rotation.y = Math.PI / 6;
+              tile.userData.layerId = layer.id; view.tiles.push({ mesh: tile, key: `${col}:${row}`, x, y, damage: 0 });
+            }
+          }
+          const capMaterial = ownMaterial(layer.material); capMaterial.color.multiplyScalar(1.2); capMaterial.side = THREE.DoubleSide;
+          const cap = new THREE.Mesh(new THREE.PlaneGeometry(depth, height * .98), capMaterial); cap.rotation.y = Math.PI / 2; cap.position.x = .035; cap.visible = state.xray; group.add(cap); view.cap = cap;
+          cursor += depth + .013;
+          view.desiredZ = view.baseZ + state.explode * (state.layers.length - 1 - i) * .22;
+          group.position.z = view.desiredZ;
+          layerViews.set(layer.id, view);
+        }
+        applyClipping(); updateReticle(); refreshSummary();
+      }
+      function applyClipping() {
+        const localPlane = new THREE.Plane(V3(-1, 0, 0), state.aim.x); rig.updateMatrixWorld(true); slicePlane.copy(localPlane).applyMatrix4(rig.matrixWorld);
+        layerViews.forEach(view => {
+          view.group.traverse(object => { if (!object.isMesh || object === view.cap || object.userData.internalChannel || object.userData.sharedGeometry) return; const m = object.material; const enabled = !!m.clippingPlanes?.length; m.clippingPlanes = state.xray ? [slicePlane] : []; if (enabled !== state.xray) m.needsUpdate = true; });
+          view.cap.visible = state.xray && view.layer.material !== 'air'; view.cap.position.x = state.aim.x;
+          view.internals.visible = state.xray;
+        });
+        const wasClipped = !!gelMesh.material.clippingPlanes?.length; gelMesh.material.clippingPlanes = state.xray ? [slicePlane] : []; if (wasClipped !== state.xray) gelMesh.material.needsUpdate = true;
+        gelSlice.visible = state.xray; gelSlice.position.x = state.aim.x;
+      }
+      function updateReticle() {
+        const first = layerViews.get(state.layers[0]?.id);
+        if (first) reticle.position.set(state.aim.x, state.aim.y, first.group.position.z + first.depth / 2 + .014);
+      }
+      function buildGun() {
+        if (gunRig) disposeTree(gunRig);
+        if (gunStand) disposeTree(gunStand);
+        gunRig = new THREE.Group(); gunRig.position.set(.35, 1.56, 3); scene.add(gunRig);
+        gunRecoil = new THREE.Group(); gunRig.add(gunRecoil);
+        const length = weapons[state.weapon].length * state.barrel / 100;
+        const receiver = addMesh(roundedBox(.18, .16, .38, .025), getMaterial('dark'), gunRecoil, 0, 0, .02);
+        addMesh(new THREE.BoxGeometry(.09, .025, .24), getMaterial('silver'), gunRecoil, 0, .097, .03);
+        addMesh(roundedBox(.12, .17, .19, .018), getMaterial('wood'), gunRecoil, 0, -.15, .1).rotation.x = -.23;
+        const barrel = addMesh(new THREE.CylinderGeometry(.026, .036, length * .56, 20), getMaterial('dark'), gunRecoil, 0, .02, -.22 - length * .2); barrel.rotation.x = Math.PI / 2;
+        const shroud = addMesh(new THREE.CylinderGeometry(.051, .051, length * .26, 20), getMaterial('silver'), gunRecoil, 0, .02, -.17 - length * .12); shroud.rotation.x = Math.PI / 2;
+        if (state.weapon !== '9mm') addMesh(roundedBox(.13, .12, .31, .025), getMaterial('wood'), gunRecoil, 0, -.01, .34);
+        muzzle = new THREE.Object3D(); muzzle.position.set(0, .02, -.24 - length * .48); gunRecoil.add(muzzle);
+        const muzzleRing = addMesh(new THREE.TorusGeometry(.034, .008, 8, 24), getMaterial('dark'), muzzle);
+        const flashMaterial = new THREE.SpriteMaterial({ map: spriteMaps.flash, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }); flashMaterial.userData.owned = true;
+        muzzleFlash = new THREE.Sprite(flashMaterial); muzzleFlash.userData.sharedGeometry = true; muzzleFlash.scale.set(.7, .7, .7); muzzleFlash.position.z = -.055; muzzle.add(muzzleFlash);
+        muzzleLight = new THREE.PointLight('#ffbb6d', 0, 2.5); muzzle.add(muzzleLight);
+        gunStand = new THREE.Group(); gunStand.position.set(gunRig.position.x, 0, gunRig.position.z + .05); scene.add(gunStand);
+        addMesh(new THREE.CylinderGeometry(.038, .055, 1.2, 16), getMaterial('silver'), gunStand, 0, .69, 0);
+        addMesh(new THREE.CylinderGeometry(.068, .068, .31, 20), getMaterial('dark'), gunStand, 0, .28, 0);
+        addMesh(roundedBox(.26, .045, .24, .015), getMaterial('dark'), gunStand, 0, 1.31, 0);
+        addMesh(roundedBox(.47, .06, .5, .02), getMaterial('dark'), gunStand, 0, .055, 0);
+        for (const x of [-.17, .17]) for (const z of [-.18, .18]) addMesh(new THREE.CylinderGeometry(.016, .016, .007, 6), getMaterial('silver'), gunStand, x, .089, z);
+        gunRig.userData.recoil = 0; gunRig.userData.flashAge = 99;
+        updateGunAim();
+      }
+      function updateGunAim() {
+        if (!gunRig || !rig) return;
+        const front = layerViews.get(state.layers[0]?.id);
+        const point = rig.localToWorld(V3(state.aim.x, TARGET_Y + state.aim.y, front ? front.group.position.z + front.depth / 2 : .5));
+        const direction = point.sub(gunRig.position).normalize();
+        gunRig.quaternion.setFromUnitVectors(V3(0, 0, -1), direction); gunRig.updateMatrixWorld(true);
+      }
+      function buildParticlePools() {
+        const shardMat = ownMaterial('silver'); shardMat.roughness = .66;
+        shardInstances = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1, 0), shardMat, 850); shardInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage); shardInstances.castShadow = true; shardInstances.frustumCulled = false; scene.add(shardInstances);
+        casingInstances = new THREE.InstancedMesh(new THREE.CylinderGeometry(.014, .015, .065, 8), getMaterial('brass'), 48); casingInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage); casingInstances.castShadow = true; casingInstances.frustumCulled = false; scene.add(casingInstances);
+        dummy.scale.setScalar(0); dummy.updateMatrix();
+        for (let i = 0; i < 850; i++) { shardInstances.setMatrixAt(i, dummy.matrix); shardInstances.setColorAt(i, new THREE.Color('#d4c4a3')); debris.push({ active: false }); }
+        for (let i = 0; i < 48; i++) { casingInstances.setMatrixAt(i, dummy.matrix); casings.push({ active: false }); }
+      }
+      function emitDebris(localPoint, view, count, kind, energy, record) {
+        const def = materials[view.layer.material], origin = rig.localToWorld(localPoint.clone());
+        const adjacent = state.layers.find((layer, i) => Math.abs(i - state.layers.indexOf(view.layer)) === 1 && materials[layer.material].soft);
+        const caughtRatio = kind === 'spall' && adjacent ? .72 : 0;
+        for (let i = 0; i < count; i++) {
+          const index = shardCursor++ % debris.length, a = rand(0, Math.PI * 2), radial = rand(1.2, kind === 'spall' ? 10 : 4.5);
+          const velocity = V3(Math.cos(a) * radial, Math.sin(a) * radial + 1, kind === 'spall' ? rand(-2.5, 3.5) : rand(.8, 4)); velocity.applyQuaternion(rig.quaternion);
+          const color = kind === 'spall' ? (i % 4 ? '#b4a184' : '#ffb45e') : def.ceramic ? (i % 3 ? def.color : '#d6d7bf') : '#c19568';
+          debris[index] = { active: true, position: origin.clone().addScaledVector(velocity, .001), previous: origin.clone(), velocity, rotation: V3(rand(0, 6), rand(0, 6), rand(0, 6)), spin: V3(rand(-8, 8), rand(-8, 8), rand(-8, 8)), size: rand(.006, def.ceramic ? .032 : .018), life: rand(2.2, 5.5), age: 0, originLayer: view.layer.id, mass: rand(.00001, .00008), bounces: 0, catchLayer: i / count < caughtRatio ? adjacent?.id : null, record };
+          shardInstances.setColorAt(index, new THREE.Color(color));
+        }
+        if (shardInstances.instanceColor) shardInstances.instanceColor.needsUpdate = true;
+      }
+      function ejectCasing() {
+        const index = casingCursor++ % casings.length;
+        const origin = gunRig.localToWorld(V3(.09, .08, .03));
+        casings[index] = { active: true, position: origin, velocity: V3(rand(1, 1.9), rand(1.6, 2.6), rand(-.3, .5)).applyQuaternion(gunRig.quaternion), rotation: V3(rand(0, 6), rand(0, 6), rand(0, 6)), spin: V3(rand(-15, 15), rand(-15, 15), rand(-15, 15)), age: 0, life: 14, bounces: 0 };
+      }
+      function uploadParticles() {
+        for (const [pool, instances] of [[debris, shardInstances], [casings, casingInstances]]) {
+          for (let i = 0; i < pool.length; i++) {
+            const p = pool[i];
+            if (p.active) { dummy.position.copy(p.position); dummy.rotation.set(p.rotation.x, p.rotation.y, p.rotation.z); dummy.scale.setScalar(p.size || 1); if (p.size) dummy.scale.y *= .42; }
+            else { dummy.position.set(0, -5, 0); dummy.scale.setScalar(0); }
+            dummy.updateMatrix(); instances.setMatrixAt(i, dummy.matrix);
+          }
+          instances.instanceMatrix.needsUpdate = true;
+        }
+      }
+
+      // Ballistic Physics Solver
+      // These resistance coefficients are intentionally stylized, not calibrated armor data.
+      // Swept slab intersections, rather than discrete point tests, handle arbitrarily thin layers.
+      const inverseRig = new THREE.Matrix4();
+      const standMarks = [];
+      let bulletGeometry;
+      function kineticEnergy(mass, velocity) { return .5 * mass * velocity * velocity; }
+      function effectiveVelocity() { return clamp(state.velocity * state.barrel / 100, 250, 1200); }
+      function sweepBox(start, end, min, max) {
+        let enter = 0, exit = 1;
+        const normal = V3();
+        for (const axis of ['x', 'y', 'z']) {
+          const delta = end[axis] - start[axis];
+          if (Math.abs(delta) < 1e-10) { if (start[axis] < min[axis] || start[axis] > max[axis]) return null; continue; }
+          let near = (min[axis] - start[axis]) / delta, far = (max[axis] - start[axis]) / delta, sign = -1;
+          if (near > far) { [near, far] = [far, near]; sign = 1; }
+          if (near > enter) { enter = near; normal.set(0, 0, 0); normal[axis] = sign; }
+          exit = Math.min(exit, far);
+          if (enter > exit) return null;
+        }
+        if (exit < 0 || enter > 1) return null;
+        if (normal.lengthSq() === 0) normal.set(0, 0, end.z < start.z ? 1 : -1);
+        return { t: Math.max(0, enter), exit, normal };
+      }
+      function nearestCollision(p, start, end) {
+        const a = start.clone().applyMatrix4(inverseRig), b = end.clone().applyMatrix4(inverseRig);
+        let nearest = null;
+        for (const layer of state.layers) {
+          if (p.seen.has(layer.id)) continue;
+          const view = layerViews.get(layer.id); if (!view) continue;
+          const z = view.group.position.z;
+          const hit = sweepBox(a, b, V3(-view.width / 2, TARGET_Y - view.height / 2, z - view.depth / 2), V3(view.width / 2, TARGET_Y + view.height / 2, z + view.depth / 2));
+          if (!hit || (nearest && hit.t >= nearest.t)) continue;
+          const point = a.clone().lerp(b, hit.t);
+          if (!insidePlate(point.x, point.y - TARGET_Y, view.width, view.height)) continue;
+          nearest = { ...hit, point, view, type: 'armor' };
+        }
+        if (!p.seen.has('gel')) {
+          const hit = sweepBox(a, b, V3(-GEL.width / 2, TARGET_Y - GEL.height / 2, GEL.z - GEL.depth / 2), V3(GEL.width / 2, TARGET_Y + GEL.height / 2, GEL.z + GEL.depth / 2));
+          if (hit && (!nearest || hit.t < nearest.t)) nearest = { ...hit, point: a.clone().lerp(b, hit.t), type: 'gel' };
+        }
+        return nearest;
+      }
+      function bulletMesh(diameter) {
+        if (!bulletGeometry) bulletGeometry = new THREE.LatheGeometry([new THREE.Vector2(0, -.055), new THREE.Vector2(.018, -.055), new THREE.Vector2(.018, .022), new THREE.Vector2(.012, .048), new THREE.Vector2(0, .069)], 12);
+        const mesh = new THREE.Mesh(bulletGeometry, getMaterial('copper')); mesh.userData.sharedGeometry = true; mesh.castShadow = true;
+        const scale = clamp(diameter / 8, .75, 1.8); mesh.scale.setScalar(scale); return mesh;
+      }
+      function newRecord() {
+        const count = weapons[state.weapon].pellets;
+        return { number: ++state.shotCount, time: simulationTime, weapon: weapons[state.weapon].name, impactVelocity: 0, impactEnergy: 0, impactCount: 0, peakBackface: 0, penetrated: 0, layerCount: state.layers.length, absorbed: {}, remainingMass: state.mass, pelletMasses: Array(count).fill(state.mass / count), yaw: 0, verdict: 'IN FLIGHT', outcomes: [], layerNames: state.layers.map(l => ({ id: l.id, name: materials[l.material].short })) };
+      }
+      function fireShot() {
+        if (!state.ready || projectiles.length > 40) return;
+        if (state.spin) { state.spin = false; $('spin-toggle').setAttribute('aria-pressed', 'false'); }
+        updateGunAim();
+        const record = newRecord(); lastRecord = record;
+        const origin = muzzle.getWorldPosition(V3());
+        const front = layerViews.get(state.layers[0]?.id);
+        const target = rig.localToWorld(V3(state.aim.x, TARGET_Y + state.aim.y, front ? front.group.position.z + front.depth / 2 : .5));
+        const count = weapons[state.weapon].pellets, velocity = effectiveVelocity();
+        for (let i = 0; i < count; i++) {
+          const aim = target.clone();
+          if (count > 1) { aim.x += rand(-.105, .105); aim.y += rand(-.105, .105); }
+          const direction = aim.sub(origin).normalize();
+          const mass = state.mass / 1000 / count;
+          const mesh = bulletMesh(state.diameter); mesh.position.copy(origin); mesh.quaternion.setFromUnitVectors(Y_AXIS, direction); scene.add(mesh);
+          const trailGeometry = new THREE.BufferGeometry(); trailGeometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(54), 3)); trailGeometry.setDrawRange(0, 0);
+          const trailMaterial = new THREE.LineBasicMaterial({ color: '#e9ad70', transparent: true, opacity: .68, depthWrite: false }); trailMaterial.userData.owned = true;
+          const trail = new THREE.Line(trailGeometry, trailMaterial); trail.frustumCulled = false; scene.add(trail);
+          const p = { position: origin.clone(), velocity: direction.multiplyScalar(velocity), mass, originalMass: mass, energy: kineticEnergy(mass, velocity), diameter: state.diameter, type: state.type, pelletIndex: i, yaw: 0, active: true, inGel: false, seen: new Set(), mesh, trail, trailHistory: [origin.clone()], age: 0, record, penetrated: 0, firstImpact: true, completed: false, keepMesh: false };
+          projectiles.push(p);
+          if (state.follow && i === 0) { activeFollow = p; followReturnAt = 0; }
+        }
+        gunRig.userData.recoil = .12 + Math.min(.09, state.mass / 500); gunRig.userData.flashAge = 0;
+        ejectCasing(); spawnMuzzleSmoke(origin);
+        audio.shoot(velocity);
+        $('round-count').textContent = `${String(state.shotCount).padStart(3, '0')} ROUNDS FIRED`;
+        refreshTelemetry(true);
+        if (!state.playing) toast('Round queued. Play or step to advance.');
+      }
+      function captureImpact(p) {
+        if (!p.firstImpact) return;
+        const record = p.record; p.firstImpact = false;
+        record.impactVelocity = (record.impactVelocity * record.impactCount + p.velocity.length()) / (record.impactCount + 1);
+        record.impactCount++; record.impactEnergy += p.energy;
+      }
+      function setOutcome(p, verdict) {
+        if (p.completed) return;
+        p.completed = true; p.record.outcomes.push(verdict);
+        const priority = { 'IN FLIGHT': 0, MISSED: 1, STOPPED: 2, PARTIAL: 3, RICOCHET: 4, PENETRATED: 5 };
+        if ((priority[verdict] || 0) >= (priority[p.record.verdict] || 0)) p.record.verdict = verdict;
+        p.record.penetrated = Math.max(p.record.penetrated, p.penetrated);
+        updateProjectileTelemetry(p);
+      }
+      function updateProjectileTelemetry(p) {
+        p.record.pelletMasses[p.pelletIndex] = Math.max(0, p.mass * 1000);
+        p.record.remainingMass = p.record.pelletMasses.reduce((sum, mass) => sum + mass, 0);
+        p.record.yaw = Math.max(p.record.yaw, p.yaw);
+      }
+      function addImpactMark(view, x, y, ceramic, size = .19) {
+        const material = new THREE.MeshBasicMaterial({ map: ceramic ? spriteMaps.crack : spriteMaps.hole, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, clippingPlanes: state.xray ? [slicePlane] : [] }); material.userData.owned = true;
+        const mark = new THREE.Mesh(new THREE.PlaneGeometry(size, size), material); mark.position.set(x, y, view.depth / 2 + (view.tiles.length ? .01 : .003)); mark.rotation.z = rand(0, Math.PI * 2); view.group.add(mark); view.marks.push(mark);
+        if (view.marks.length > 35) disposeTree(view.marks.shift());
+      }
+      function addInternalChannel(view, x, y, fraction, diameter) {
+        const length = view.depth * clamp(fraction, .1, 1), radius = clamp(diameter * .0018, .009, .027);
+        const material = ownMaterial('copper'); material.color.set('#66503a'); material.side = THREE.DoubleSide; material.roughness = .8;
+        const channel = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * .85, length, 12, 1, true), material); channel.rotation.x = Math.PI / 2; channel.position.set(x, y, view.depth / 2 - length / 2); channel.userData.internalChannel = true; view.internals.add(channel);
+        if (view.internals.children.length > 40) disposeTree(view.internals.children[0]);
+      }
+      function damageTile(view, x, y, amount) {
+        let tile = null;
+        if (view.tiles.length) {
+          let best = Infinity;
+          for (const candidate of view.tiles) { const d = (candidate.x - x) ** 2 + (candidate.y - y) ** 2; if (d < best) { tile = candidate; best = d; } }
+        }
+        const key = tile ? tile.key : `${Math.round(x / .15)}:${Math.round(y / .15)}`;
+        const before = view.damage.get(key) || 0;
+        if (amount > 0) {
+          const damage = clamp(before + amount, 0, 1); view.damage.set(key, damage);
+          if (tile) {
+            tile.damage = damage;
+            if (!tile.mesh.userData.damagedMaterial) { tile.mesh.material = tile.mesh.material.clone(); tile.mesh.material.userData.owned = true; tile.mesh.userData.damagedMaterial = true; }
+            tile.mesh.material.color.setScalar(1 - damage * .6); tile.mesh.position.z = view.depth / 2 - damage * view.depth * .32;
+            tile.mesh.rotation.z = damage * .075;
+            if (damage > .86) tile.mesh.visible = false;
+          }
+        }
+        return before;
+      }
+      function stopRound(p, worldPosition, parent, where) {
+        p.position.copy(worldPosition); p.mesh.position.copy(worldPosition); p.mesh.quaternion.setFromUnitVectors(Y_AXIS, p.velocity.clone().normalize());
+        p.mesh.scale.x *= 1.25; p.mesh.scale.y *= .65; p.mesh.scale.z *= 1.25;
+        parent.attach(p.mesh); p.keepMesh = true; p.active = false;
+        retainedRounds.push({ mesh: p.mesh, where });
+        if (retainedRounds.length > 80) retainedRounds.shift().mesh.removeFromParent();
+        if (activeFollow === p) followReturnAt = performance.now() + 1500;
+      }
+      function resolveArmor(p, hit) {
+        const view = hit.view, layer = view.layer, def = materials[layer.material];
+        p.seen.add(layer.id);
+        if (layer.material === 'air') { p.penetrated++; p.record.penetrated = Math.max(p.record.penetrated, p.penetrated); return; }
+        captureImpact(p);
+        const x = hit.point.x, y = hit.point.y - TARGET_Y;
+        const normal = hit.normal.clone().applyQuaternion(rig.quaternion).normalize();
+        const cosine = Math.max(.08, Math.abs(p.velocity.clone().normalize().dot(normal)));
+        const damage = damageTile(view, x, y, 0);
+        const initialEnergy = p.energy;
+        if (def.hard && cosine < (p.type === 'ap' ? .3 : .46)) {
+          const retained = .34 + cosine * .22;
+          p.velocity.reflect(normal).multiplyScalar(Math.sqrt(retained)); p.energy *= retained; p.yaw += rand(25, 60);
+          const absorbed = initialEnergy - p.energy;
+          p.record.absorbed[layer.id] = (p.record.absorbed[layer.id] || 0) + absorbed; view.totalAbsorbed += absorbed;
+          addImpactMark(view, x, y, false, .16); emitDebris(hit.point, view, 22, 'spall', absorbed, p.record); audio.impact(def.kind, absorbed);
+          setOutcome(p, 'RICOCHET'); spawnImpactRing(p.position, normal); return;
+        }
+        let construction = p.type === 'ap' ? (def.ceramic ? .92 : def.hard ? .72 : .85) : p.type === 'jhp' ? (def.soft ? 1.35 : 1.18) : p.type === 'copper' ? .92 : p.type === 'frangible' ? 1.5 : 1;
+        let resistance = def.resistance * layer.thickness * Math.pow(p.diameter / 9, .94) * construction * Math.max(.16, 1 - damage * .84) / cosine;
+        if (def.hard && p.type === 'ap') {
+          const passesIllustrativeGate = p.velocity.length() / Math.max(1, layer.thickness) > 61;
+          resistance = passesIllustrativeGate ? resistance * .65 : Math.max(resistance, p.energy * 1.12);
+        }
+        resistance *= 1 + Math.min(.35, p.yaw / 100);
+        const absorbed = Math.min(p.energy, resistance);
+        p.energy = Math.max(0, p.energy - absorbed);
+        view.totalAbsorbed += absorbed; p.record.absorbed[layer.id] = (p.record.absorbed[layer.id] || 0) + absorbed;
+        const deformation = def.soft ? clamp(Math.sqrt(absorbed) * (def.stretch || 1) * .8, 1, 65) : clamp(Math.sqrt(absorbed) * .09, .1, 9);
+        p.record.peakBackface = Math.max(p.record.peakBackface, deformation);
+        if (view.deformer) view.deformer.impulse(x, y, deformation / 1000 * WORLD_SCALE, .23 + deformation * .002);
+        damageTile(view, x, y, def.ceramic ? clamp(absorbed / Math.max(1, resistance) * .62 + .2, .2, .95) : .1 + absorbed / 15000);
+        addImpactMark(view, x, y, !!def.ceramic, def.ceramic ? .32 : def.soft ? .15 : .19);
+        addInternalChannel(view, x, y, initialEnergy / Math.max(1, resistance), p.diameter);
+        const fragmentCount = def.ceramic ? 42 : def.hard ? 36 : p.type === 'frangible' ? 25 : 9;
+        emitDebris(hit.point, view, fragmentCount, def.hard ? 'spall' : 'shard', absorbed, p.record);
+        audio.impact(def.kind, absorbed); spawnImpactRing(p.position, normal);
+        const retention = p.type === 'frangible' ? .55 : def.ceramic ? .85 : def.hard ? .88 : .98;
+        p.mass = Math.max(p.originalMass * .1, p.mass * retention);
+        p.yaw = Math.min(85, p.yaw + (def.ceramic ? 8 : def.soft ? 3 : 11) + rand(0, 5));
+        updateProjectileTelemetry(p);
+        if (p.energy < 2) {
+          p.energy = 0;
+          const localStop = hit.point.clone(); localStop.z -= view.depth * clamp(initialEnergy / Math.max(1, resistance), .12, .86);
+          stopRound(p, rig.localToWorld(localStop), view.group, 'armor');
+          setOutcome(p, p.penetrated > 0 ? 'PARTIAL' : 'STOPPED');
+          const rearSoft = state.layers.slice(state.layers.indexOf(layer) + 1).find(l => materials[l.material].soft);
+          if (rearSoft) {
+            const backer = layerViews.get(rearSoft.id), transferred = absorbed * .12;
+            backer?.deformer?.impulse(x, y, Math.sqrt(transferred) * .0028, .29);
+            p.record.peakBackface = Math.max(p.record.peakBackface, Math.sqrt(transferred) * .85);
+          }
+          if (state.layers.indexOf(layer) === state.layers.length - 1) gelDeformer.impulse(x, y, deformation * .0015, .31);
+        } else {
+          p.penetrated++; p.record.penetrated = Math.max(p.record.penetrated, p.penetrated);
+          p.velocity.setLength(Math.sqrt(2 * p.energy / p.mass));
+          const tangent = V3(rand(-.006, .006), rand(-.006, .006), 0).applyQuaternion(rig.quaternion);
+          p.velocity.addScaledVector(tangent, p.velocity.length() * Math.min(1, p.yaw / 35));
+          p.velocity.setLength(Math.sqrt(2 * p.energy / p.mass));
+        }
+      }
+      function enterGel(p, hit) {
+        p.seen.add('gel'); p.inGel = true; captureImpact(p);
+        const localDirection = p.velocity.clone().normalize().applyQuaternion(rig.quaternion.clone().invert());
+        const diameterFactor = Math.pow(p.diameter / 9, 1.1);
+        p.gelResistance = 2250 * diameterFactor * (p.type === 'jhp' ? 1.7 : p.type === 'ap' ? .7 : 1);
+        const distance = Math.min(GEL.depth / Math.max(.2, Math.abs(localDirection.z)), Math.max(.03, p.energy / p.gelResistance));
+        const start = hit.point.clone().addScaledVector(localDirection, .008);
+        const points = [];
+        for (let i = 0; i <= 14; i++) { const t = i / 14; const point = start.clone().addScaledVector(localDirection, distance * t); point.x += Math.sin(t * 12) * .004 * p.yaw / 12; point.y += Math.sin(t * 9) * .003; points.push(point); }
+        const channelMat = ownMaterial('gel'); channelMat.transmission = 0; channelMat.color.set('#815b2e'); channelMat.transparent = true; channelMat.opacity = .66; channelMat.depthWrite = false; channelMat.roughness = .7;
+        const channel = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, clamp(.009 * diameterFactor, .006, .025), 7, false), channelMat); channel.renderOrder = 4; rig.add(channel); channels.push(channel);
+        if (channels.length > 60) disposeTree(channels.shift());
+        const cavityMat = ownMaterial('gel'); cavityMat.transmission = 0; cavityMat.transparent = true; cavityMat.opacity = .23; cavityMat.depthWrite = false; cavityMat.color.set('#f2ce7f');
+        const cavity = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), cavityMat); cavity.position.copy(start).addScaledVector(localDirection, distance / 2); cavity.quaternion.setFromUnitVectors(V3(0, 0, 1), localDirection); cavity.renderOrder = 4; rig.add(cavity);
+        cavities.push({ mesh: cavity, age: 0, duration: 1.75, length: distance / 2, radius: clamp(Math.sqrt(p.energy) / 195, .035, .235) });
+        gelDeformer.impulse(hit.point.x, hit.point.y - TARGET_Y, clamp(Math.sqrt(p.energy) / 390, .025, .17), .43);
+        p.mass *= p.type === 'jhp' ? .94 : .99;
+        p.velocity.setLength(Math.sqrt(2 * p.energy / p.mass));
+        updateProjectileTelemetry(p);
+        setOutcome(p, 'PENETRATED');
+        audio.impact('gel', p.energy * .3);
+      }
+      function stepProjectile(p, dt) {
+        if (!p.active) return;
+        p.age += dt; p.velocity.y -= 9.81 * dt / FLIGHT_STRETCH;
+        p.velocity.multiplyScalar(Math.exp(-.005 * dt)); p.energy = kineticEnergy(p.mass, p.velocity.length());
+        if (p.inGel) {
+          const local = p.position.clone().applyMatrix4(inverseRig);
+          const inside = Math.abs(local.x) < GEL.width / 2 && Math.abs(local.y - TARGET_Y) < GEL.height / 2 && local.z > GEL.z - GEL.depth / 2 - .003 && local.z < GEL.z + GEL.depth / 2 + .02;
+          if (inside) {
+            const distance = p.velocity.length() * dt * WORLD_SCALE / FLIGHT_STRETCH, loss = Math.min(p.energy, distance * p.gelResistance);
+            if (p.energy - loss < .8) {
+              const stop = p.position.clone().addScaledVector(p.velocity.clone().normalize(), p.energy / p.gelResistance);
+              p.energy = 0; stopRound(p, stop, gelGroup, 'gel'); return;
+            }
+            p.energy -= loss; p.velocity.setLength(Math.sqrt(2 * p.energy / p.mass)); p.yaw = Math.min(89, p.yaw + dt * 28); updateProjectileTelemetry(p);
+          } else p.inGel = false;
+        }
+        let remaining = dt;
+        for (let iteration = 0; iteration < 12 && remaining > 1e-9 && p.active; iteration++) {
+          const end = p.position.clone().addScaledVector(p.velocity, remaining * WORLD_SCALE / FLIGHT_STRETCH);
+          const hit = nearestCollision(p, p.position, end);
+          if (!hit) { p.position.copy(end); break; }
+          p.position.lerp(end, hit.t); remaining *= 1 - hit.t;
+          if (hit.type === 'armor') resolveArmor(p, hit); else { enterGel(p, hit); remaining = 0; }
+          if (p.active) p.position.addScaledVector(p.velocity.clone().normalize(), .0002);
+        }
+        if (p.active && (p.age > 2.7 || p.position.length() > 23 || p.position.y < .01)) {
+          if (!p.completed) setOutcome(p, p.firstImpact ? 'MISSED' : 'PARTIAL');
+          p.active = false; if (activeFollow === p) followReturnAt = performance.now() + 900;
+        }
+        if (!p.keepMesh) p.mesh.position.copy(p.position);
+        if (p.active) p.mesh.quaternion.setFromUnitVectors(Y_AXIS, p.velocity.clone().normalize());
+      }
+      function retireProjectile(p) {
+        if (!p.keepMesh) p.mesh.removeFromParent();
+        if (p.trail) { updateTrail(p); effects.push({ type: 'trail', mesh: p.trail, age: 0, duration: .22 }); p.trail = null; }
+      }
+      function clearFlyingProjectiles() {
+        for (const p of projectiles) { p.mesh.removeFromParent(); if (p.trail) disposeTree(p.trail); }
+        projectiles.length = 0; activeFollow = null; followReturnAt = 0; state.auto = false; state.burstLeft = 0;
+        if ($('fire-label')) updateFireButton();
+      }
+      function spawnMuzzleSmoke(origin) {
+        const material = ownMaterial('white'); material.transparent = true; material.opacity = .19; material.depthWrite = false; material.color.set('#bfc7b2');
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(.046, .011, 7, 30), material); ring.position.copy(origin); ring.quaternion.copy(gunRig.quaternion); scene.add(ring);
+        effects.push({ type: 'smoke', mesh: ring, age: 0, duration: 1.2, direction: V3(0, 0, -1).applyQuaternion(gunRig.quaternion) });
+      }
+      function spawnImpactRing(point, normal) {
+        const material = ownMaterial('white'); material.transparent = true; material.opacity = .35; material.depthWrite = false;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(.04, .002, 5, 32), material); ring.position.copy(point).addScaledVector(normal, .007); ring.quaternion.setFromUnitVectors(V3(0, 0, 1), normal); scene.add(ring); effects.push({ type: 'impact', mesh: ring, age: 0, duration: .25 });
+      }
+      function absorbFragment(p, view, point) {
+        const available = p.record ? (p.record.absorbed[p.originLayer] || 0) : 8;
+        const energy = Math.min(8, available, kineticEnergy(p.mass || .00004, p.velocity.length()));
+        const sourceView = layerViews.get(p.originLayer); if (sourceView) sourceView.totalAbsorbed = Math.max(0, sourceView.totalAbsorbed - energy);
+        view.totalAbsorbed += energy;
+        if (p.record) { p.record.absorbed[p.originLayer] = Math.max(0, available - energy); p.record.absorbed[view.layer.id] = (p.record.absorbed[view.layer.id] || 0) + energy; }
+        view.deformer?.impulse(point.x, point.y - TARGET_Y, .003, .09);
+        p.active = false;
+      }
+      function stepParticles(dt) {
+        for (const p of debris) {
+          if (!p.active) continue;
+          p.age += dt; p.life -= dt; p.previous.copy(p.position);
+          p.velocity.y -= 9.81 * dt; p.velocity.multiplyScalar(Math.exp(-.4 * dt)); p.position.addScaledVector(p.velocity, dt); p.rotation.addScaledVector(p.spin, dt);
+          if (p.catchLayer && p.age > .027) {
+            const view = layerViews.get(p.catchLayer); if (view) { const local = p.position.clone().applyMatrix4(inverseRig); absorbFragment(p, view, local); continue; }
+          }
+          if (p.age < .28 && p.age > .007) {
+            const a = p.previous.clone().applyMatrix4(inverseRig), b = p.position.clone().applyMatrix4(inverseRig);
+            for (const view of layerViews.values()) {
+              if (view.layer.id === p.originLayer || !materials[view.layer.material].soft) continue;
+              const hit = sweepBox(a, b, V3(-view.width / 2, TARGET_Y - view.height / 2, view.group.position.z - view.depth / 2), V3(view.width / 2, TARGET_Y + view.height / 2, view.group.position.z + view.depth / 2));
+              if (hit) { const point = a.clone().lerp(b, hit.t); if (insidePlate(point.x, point.y - TARGET_Y, view.width, view.height)) { absorbFragment(p, view, point); break; } }
+            }
+          }
+          if (!p.active) continue;
+          const local = p.position.clone().applyMatrix4(inverseRig);
+          if (!p.standHit && local.y < .29 && local.y > .21 && Math.hypot(local.x, local.z) < .78) {
+            p.standHit = true; p.velocity.y = Math.abs(p.velocity.y) * .35;
+            const mark = new THREE.Mesh(new THREE.SphereGeometry(.009, 5, 4), getMaterial('copper')); mark.position.copy(local); mark.position.y = .264; mark.scale.y = .2; rig.add(mark); standMarks.push(mark);
+            if (standMarks.length > 50) disposeTree(standMarks.shift());
+          }
+          if (p.position.y < p.size) { p.position.y = p.size; p.velocity.y = Math.abs(p.velocity.y) * .29; p.velocity.x *= .68; p.velocity.z *= .68; p.spin.multiplyScalar(.6); p.bounces++; if (p.bounces > 4) { p.velocity.set(0, 0, 0); p.spin.set(0, 0, 0); } }
+          if (p.life <= 0) p.active = false;
+        }
+        for (const p of casings) {
+          if (!p.active) continue;
+          p.age += dt; p.life -= dt; p.velocity.y -= 9.81 * dt; p.position.addScaledVector(p.velocity, dt); p.rotation.addScaledVector(p.spin, dt);
+          if (p.position.y < .025) {
+            const bounceVelocity = Math.abs(p.velocity.y); p.position.y = .025; p.velocity.y = bounceVelocity * .38; p.velocity.x *= .75; p.velocity.z *= .75; p.spin.multiplyScalar(.6); p.bounces++;
+            if (p.bounces < 4 && bounceVelocity > .8 && audio.context && state.sound) audio.tone(audio.context.currentTime, 2200, 1700, .045, .025);
+            if (p.bounces > 7) { p.velocity.set(0, 0, 0); p.spin.set(0, 0, 0); }
+          }
+          if (p.life <= 0) p.active = false;
+        }
+      }
+      function updateEffects(dt) {
+        for (let i = effects.length - 1; i >= 0; i--) {
+          const e = effects[i]; e.age += dt; const t = clamp(e.age / e.duration, 0, 1);
+          if (e.type === 'smoke') { e.mesh.scale.setScalar(1 + t * 5); e.mesh.position.addScaledVector(e.direction, dt * .25); e.mesh.position.y += dt * .15; e.mesh.material.opacity = .19 * (1 - t); }
+          else if (e.type === 'impact') { e.mesh.scale.setScalar(1 + t * 4.5); e.mesh.material.opacity = .35 * (1 - t); }
+          else e.mesh.material.opacity = .6 * (1 - t);
+          if (t >= 1) { disposeTree(e.mesh); effects.splice(i, 1); }
+        }
+        for (let i = cavities.length - 1; i >= 0; i--) {
+          const c = cavities[i]; c.age += dt; const t = c.age / c.duration;
+          const expansion = Math.max(.025, Math.sin(Math.min(1, t * 3.1) * Math.PI) * Math.exp(-t * 1.7) + Math.sin(t * 26) * .065 * (1 - t));
+          c.mesh.scale.set(c.radius * expansion, c.radius * expansion * (1 + Math.sin(t * 17) * .12), c.length);
+          c.mesh.material.opacity = .23 * Math.max(0, 1 - t);
+          if (t >= 1) { disposeTree(c.mesh); cavities.splice(i, 1); }
+        }
+        if (gunRig) {
+          const data = gunRig.userData; data.flashAge += dt; data.recoil *= Math.exp(-dt * 25);
+          gunRecoil.position.z = data.recoil; gunRecoil.rotation.x = data.recoil * .13;
+          muzzleFlash.material.opacity = Math.max(0, 1 - data.flashAge / .055); muzzleFlash.scale.setScalar(.45 + Math.min(.3, data.flashAge * 4)); muzzleLight.intensity = Math.max(0, 14 * (1 - data.flashAge / .05));
+        }
+      }
+      function fixedStep() {
+        simulationTime += FIXED_DT;
+        if ((state.auto || state.burstLeft > 0) && simulationTime >= state.nextShot) {
+          fireShot(); state.nextShot = simulationTime + .145;
+          if (state.burstLeft > 0) state.burstLeft--; updateFireButton();
+        }
+        for (let i = 0; i < SUBSTEPS; i++) for (const p of projectiles) stepProjectile(p, FIXED_DT / SUBSTEPS);
+        for (let i = projectiles.length - 1; i >= 0; i--) if (!projectiles[i].active) { retireProjectile(projectiles[i]); projectiles.splice(i, 1); }
+        layerViews.forEach(view => view.deformer?.update(FIXED_DT)); gelDeformer.update(FIXED_DT);
+        stepParticles(FIXED_DT); updateEffects(FIXED_DT);
+      }
+
+      // UI Controller
+      const number = n => Math.round(n).toLocaleString('en-US');
+      let pendingBuild = false, savedCamera = null, savedSpeed = .2;
+      function icon(name) { return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`; }
+      function setRangeProgress(input) {
+        const progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100;
+        input.style.setProperty('--progress', `${progress}%`);
+      }
+      function toast(text) {
+        clearTimeout(toastTimer); $('toast-text').textContent = text; $('impact-toast').classList.add('show');
+        toastTimer = setTimeout(() => $('impact-toast').classList.remove('show'), 2400);
+      }
+      function selectTab(name, focus = false) {
+        for (const key of ['armor', 'ammo']) {
+          const active = key === name; $(`${key}-tab`).setAttribute('aria-selected', String(active)); $(`${key}-tab`).tabIndex = active ? 0 : -1; $(`${key}-panel`).hidden = !active;
+        }
+        if (focus) $(`${name}-tab`).focus();
+      }
+      function renderLayers() {
+        const list = $('layer-list'); list.replaceChildren();
+        state.layers.forEach((layer, index) => {
+          const def = materials[layer.material], wrapper = document.createElement('div'); wrapper.setAttribute('role', 'listitem');
+          const row = document.createElement('button'); row.type = 'button'; row.className = `layer-item${index === state.selected ? ' selected' : ''}`; row.draggable = true; row.dataset.id = layer.id;
+          row.setAttribute('aria-label', `Layer ${index + 1}, ${def.name}, ${layer.thickness} millimeters. Select to edit.`); row.setAttribute('aria-pressed', String(index === state.selected));
+          row.innerHTML = `${icon('grip').replace('class="icon"', 'class="icon drag-handle"')}<span class="material-swatch" style="background:${def.color}"></span><span class="layer-copy"><span class="layer-name">${def.short}</span><span class="layer-meta"><span class="layer-number">${String(index + 1).padStart(2, '0')}</span><span>${layer.thickness} mm</span><span style="color:#bdc3b0">/</span><span>${def.family}</span></span></span>${icon('right').replace('class="icon"', 'class="icon layer-arrow"')}`;
+          row.addEventListener('click', () => { state.selected = index; renderLayers(); renderEditor(); list.querySelector(`[data-id="${layer.id}"]`)?.focus({ preventScroll: true }); });
+          row.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', String(layer.id)); e.dataTransfer.effectAllowed = 'move'; row.classList.add('dragging'); });
+          row.addEventListener('dragend', () => { row.classList.remove('dragging'); list.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over')); });
+          row.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; row.classList.add('drag-over'); });
+          row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+          row.addEventListener('drop', e => {
+            e.preventDefault(); const from = state.layers.findIndex(l => l.id === Number(e.dataTransfer.getData('text/plain')));
+            if (from >= 0 && from !== index) { const [moved] = state.layers.splice(from, 1); state.layers.splice(index, 0, moved); state.selected = index; changeBuild(true); toast('Layer order updated.'); }
+          });
+          wrapper.append(row); list.append(wrapper);
+        });
+        $('layer-count').textContent = `${state.layers.length} / 8`;
+        $('add-layer').disabled = state.layers.length >= 8;
+      }
+      function renderEditor() {
+        state.selected = clamp(state.selected, 0, state.layers.length - 1);
+        const layer = state.layers[state.selected], def = materials[layer.material];
+        $('selected-layer-name').textContent = `EDITING LAYER ${String(state.selected + 1).padStart(2, '0')}`;
+        $('layer-material').value = layer.material;
+        $('layer-thickness').value = layer.thickness; $('thickness-value').innerHTML = `${layer.thickness} <span class="unit">mm</span>`;
+        $('layer-width').value = layer.width; $('width-value').textContent = `${layer.width} mm`;
+        $('layer-height').value = layer.height; $('height-value').textContent = `${layer.height} mm`;
+        $('dimensions-note').textContent = `${layer.width} x ${layer.height} mm +`;
+        $('hex-row').hidden = !def.ceramic; $('layer-hex').checked = layer.hex;
+        $('layer-up').disabled = state.selected === 0; $('layer-down').disabled = state.selected === state.layers.length - 1; $('delete-layer').disabled = state.layers.length <= 1;
+        ['layer-thickness', 'layer-width', 'layer-height'].forEach(id => setRangeProgress($(id)));
+      }
+      function refreshSummary() {
+        const thickness = state.layers.reduce((sum, l) => sum + l.thickness, 0);
+        const mass = state.layers.reduce((sum, l) => sum + l.width * l.height * l.thickness / 1e9 * materials[l.material].density * .94, 0);
+        $('total-thickness').textContent = `${thickness} mm`; $('total-mass').textContent = `${mass.toFixed(2)} kg`;
+        $('penetrated-total').textContent = ` / ${lastRecord ? lastRecord.layerCount : state.layers.length}`;
+      }
+      function renderEnergyChart() {
+        const rows = lastRecord ? lastRecord.layerNames : state.layers.map(l => ({ id: l.id, name: materials[l.material].short }));
+        $('energy-chart').innerHTML = rows.map((layer, i) => `<div class="chart-row"><div class="chart-row-label"><span>${String(i + 1).padStart(2, '0')} &nbsp;${layer.name}</span><span id="energy-${layer.id}">0</span></div><div class="chart-track"><div class="chart-fill" id="bar-${layer.id}" style="background:${i === 0 ? '#d79a75' : i === 1 ? '#a6b394' : i === 2 ? '#8e9e7c' : '#bbc5aa'}"></div></div></div>`).join('');
+      }
+      function refreshTelemetry(rebuild = false) {
+        const record = lastRecord;
+        if (rebuild || !$('energy-chart').children.length) renderEnergyChart();
+        $('shot-label').textContent = record ? `SHOT ${String(record.number).padStart(3, '0')} / ${record.weapon.split(' ')[0]}` : 'Waiting for the first shot';
+        $('shot-label').title = record?.weapon || '';
+        $('verdict').textContent = record?.verdict || 'READY TO TEST'; $('verdict').dataset.state = record ? record.verdict.toLowerCase().replaceAll(' ', '-') : 'ready';
+        $('impact-velocity').textContent = record?.impactCount ? number(record.impactVelocity) : '--';
+        $('impact-energy').textContent = record?.impactCount ? (record.impactEnergy >= 10000 ? `${(record.impactEnergy / 1000).toFixed(1)}k` : number(record.impactEnergy)) : '--';
+        $('backface-value').textContent = record?.impactCount ? record.peakBackface.toFixed(1) : '--';
+        $('penetrated-value').textContent = record?.penetrated || 0; $('penetrated-total').textContent = ` / ${record?.layerCount || state.layers.length}`;
+        $('retained-mass').textContent = `MASS ${record?.impactCount ? record.remainingMass.toFixed(1) : '--'} g`;
+        $('yaw-value').textContent = `YAW ${record?.impactCount ? record.yaw.toFixed(0) : '--'} deg`;
+        const rows = record ? record.layerNames : state.layers;
+        const maximum = Math.max(1, record?.impactEnergy || kineticEnergy(state.mass / 1000, effectiveVelocity()));
+        for (const layer of rows) {
+          const value = record?.absorbed[layer.id] || 0, bar = $(`bar-${layer.id}`), label = $(`energy-${layer.id}`);
+          if (bar) bar.style.width = `${clamp(value / maximum * 100, 0, 100)}%`;
+          if (label) label.textContent = value > 0 ? number(value) : '0';
+        }
+      }
+      function commitBuild() {
+        clearTimeout(rebuildTimer); pendingBuild = false; lastRecord = null;
+        rebuildArmor(); refreshTelemetry(true); updateGunAim();
+      }
+      function changeBuild(immediate = false) {
+        clearFlyingProjectiles();
+        state.armorPreset = 'custom'; $('armor-preset').value = 'custom'; renderLayers(); renderEditor(); refreshSummary();
+        pendingBuild = true; clearTimeout(rebuildTimer);
+        if (immediate) commitBuild(); else rebuildTimer = setTimeout(commitBuild, 100);
+      }
+      function editLayer(key, value) { state.layers[state.selected][key] = value; changeBuild(); }
+      function moveLayer(direction) {
+        const to = state.selected + direction; if (to < 0 || to >= state.layers.length) return;
+        const [layer] = state.layers.splice(state.selected, 1); state.layers.splice(to, 0, layer); state.selected = to; changeBuild(true);
+      }
+      function renderAmmo() {
+        $('weapon-preset').value = state.weapon; $('projectile-type').value = state.type;
+        const ranges = { 'muzzle-velocity': state.velocity, 'projectile-mass': state.mass, 'projectile-diameter': state.diameter, 'barrel-modifier': state.barrel };
+        for (const [id, value] of Object.entries(ranges)) { $(id).value = value; setRangeProgress($(id)); }
+        $('velocity-value').innerHTML = `${number(state.velocity)} <span class="unit">m/s</span>`;
+        $('mass-value').innerHTML = `${state.mass.toFixed(1)} <span class="unit">g</span>`;
+        $('diameter-value').innerHTML = `${Number(state.diameter.toFixed(2))} <span class="unit">mm</span>`;
+        $('barrel-value').innerHTML = `${state.barrel} <span class="unit">%</span>`;
+        $('muzzle-energy').innerHTML = `${number(kineticEnergy(state.mass / 1000, effectiveVelocity()))} <small>J</small>`;
+        $('ammo-note').textContent = weapons[state.weapon].pellets > 1 ? '00 buck emits eight pellets. The mass slider is total payload mass; impact energy sums the pellets that hit.' : `Effective velocity: ${number(effectiveVelocity())} m/s. Material resistance and timing are illustrative, not calibrated test data.`;
+        document.querySelectorAll('[data-mode]').forEach(button => { const active = button.dataset.mode === state.mode; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+      }
+      function updateFireButton() {
+        const firing = state.auto || state.burstLeft > 0;
+        $('fire').classList.toggle('firing', firing);
+        $('fire-label').textContent = state.auto ? 'Stop firing' : state.burstLeft > 0 ? 'Firing burst' : state.mode === 'burst' ? 'Fire burst' : state.mode === 'auto' ? 'Start auto' : 'Fire round';
+        $('fire').setAttribute('aria-label', state.auto ? 'Stop automatic fire' : 'Fire configured ammunition (F)');
+      }
+      function triggerFire() {
+        if (!state.ready) return;
+        if (pendingBuild) commitBuild();
+        audio.init();
+        if (state.mode === 'auto') { state.auto = !state.auto; if (state.auto) { fireShot(); state.nextShot = simulationTime + .145; } }
+        else if (state.mode === 'burst') { if (state.burstLeft > 0) { state.burstLeft = 0; } else { fireShot(); state.burstLeft = 2; state.nextShot = simulationTime + .145; } }
+        else fireShot();
+        updateFireButton();
+      }
+      function setPlaying(value) {
+        state.playing = value;
+        $('play-pause').innerHTML = icon(value ? 'pause' : 'play'); $('play-pause').title = `${value ? 'Pause' : 'Play'} simulation (Space)`; $('play-pause').setAttribute('aria-label', `${value ? 'Pause' : 'Play'} simulation`);
+        $('sim-state').textContent = value ? state.speed === 1 ? 'REAL TIME' : state.speed === .05 ? 'TAKE A CLOSER LOOK' : 'SLOW & STEADY' : 'PAUSED / INSPECT';
+        $('play-status-dot').style.background = value ? '#819273' : '#b9bda9';
+      }
+      function setSpeed(value) {
+        state.speed = value;
+        document.querySelectorAll('[data-speed]').forEach(button => { const active = Number(button.dataset.speed) === value; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+        setPlaying(state.playing);
+      }
+      function tweenCamera(position, target, immediate = false) {
+        if (immediate || reducedMotion) { camera.position.copy(position); controls.target.copy(target); controls.update(); cameraTween = null; return; }
+        cameraTween = { from: camera.position.clone(), to: position.clone(), fromTarget: controls.target.clone(), toTarget: target.clone(), age: 0, duration: .85 };
+      }
+      function setCameraView(name = 'perspective', immediate = false) {
+        if (state.follow) setFollow(false, true);
+        const views = {
+          perspective: { position: V3(3.7, 2.95, 6.35), target: V3(.36, 1.57, .22) },
+          front: { position: V3(.001, 2.2, 6.25), target: V3(.25, 1.6, .12) },
+          side: { position: V3(6.15, 2.55, .25), target: V3(0, 1.6, .25) }
+        };
+        const view = views[name] || views.perspective; $('camera-view').value = name; tweenCamera(view.position, view.target, immediate);
+      }
+      function setFollow(value, manual = false) {
+        if (value === state.follow) return;
+        state.follow = value; $('follow-toggle').setAttribute('aria-pressed', String(value));
+        if (value) { savedCamera = { position: camera.position.clone(), target: controls.target.clone() }; savedSpeed = state.speed; setSpeed(.05); controls.minDistance = .3; activeFollow = projectiles.find(p => p.active) || null; toast('Follow cam ready. Ultra slow motion on.'); }
+        else { activeFollow = null; controls.minDistance = 1.5; if (savedCamera && !manual) tweenCamera(savedCamera.position, savedCamera.target); setSpeed(savedSpeed); }
+      }
+      function setXray(value) { state.xray = value; $('xray-toggle').setAttribute('aria-pressed', String(value)); applyClipping(); }
+      function repairArmor() {
+        if (pendingBuild) commitBuild(); else rebuildArmor();
+        refreshTelemetry(true); toast('Armor repaired. A fresh stack.');
+      }
+      function clearDebris(quiet = false) {
+        clearFlyingProjectiles(); debris.forEach(p => p.active = false); casings.forEach(p => p.active = false);
+        effects.splice(0).forEach(e => disposeTree(e.mesh)); standMarks.splice(0).forEach(disposeTree);
+        gunRig.userData.flashAge = 99; gunRig.userData.recoil = 0; updateEffects(0); uploadParticles();
+        if (lastRecord?.verdict === 'IN FLIGHT') { lastRecord = null; refreshTelemetry(true); }
+        if (!quiet) toast('Debris cleared. Bench looking good.');
+      }
+      function resetGel(quiet = false) {
+        clearFlyingProjectiles(); channels.splice(0).forEach(disposeTree); cavities.splice(0).forEach(c => disposeTree(c.mesh)); gelDeformer.reset();
+        for (let i = retainedRounds.length - 1; i >= 0; i--) if (retainedRounds[i].where === 'gel') { retainedRounds[i].mesh.removeFromParent(); retainedRounds.splice(i, 1); }
+        if (!quiet) toast('Fresh gel. New possibilities.');
+      }
+      function resetAll() {
+        clearTimeout(rebuildTimer); pendingBuild = false; clearDebris(true); resetGel(true);
+        if (state.follow) setFollow(false, true);
+        Object.assign(state, { layers: armorPresets.iv(), selected: 0, armorPreset: 'iv', weapon: '556', velocity: 900, mass: 4, diameter: 5.56, barrel: 100, type: 'fmj', mode: 'single', explode: .35, angle: 0, spin: false, xray: false, playing: true, speed: .2, auto: false, burstLeft: 0, shotCount: 0, aim: { x: 0, y: .025 } });
+        lastRecord = null; simulationTime = accumulator = 0; rig.rotation.y = 0; $('armor-preset').value = 'iv'; $('explode').value = 35; $('explode-value').textContent = '35%'; $('stand-angle').value = 0; $('angle-value').textContent = '0 deg'; $('spin-toggle').setAttribute('aria-pressed', 'false'); $('xray-toggle').setAttribute('aria-pressed', 'false'); $('round-count').textContent = '000 ROUNDS FIRED';
+        rebuildArmor(); buildGun(); renderLayers(); renderEditor(); renderAmmo(); refreshTelemetry(true); setSpeed(.2); updateFireButton(); setCameraView();
+        ['explode', 'stand-angle'].forEach(id => setRangeProgress($(id))); toast('The whole bench, good as new.');
+      }
+      function buildSnapshot() {
+        return { app: 'STRATUM', version: 1, model: 'Illustrative, not calibrated or safety rated', armor: { preset: state.armorPreset, layers: state.layers.map(({ material, thickness, width, height, hex }) => ({ material, thickness, width, height, hex })) }, ammunition: { weapon: state.weapon, velocity: state.velocity, mass: state.mass, diameter: state.diameter, projectileType: state.type, barrelModifier: state.barrel, fireMode: state.mode }, view: { explode: state.explode, angle: state.angle, xray: state.xray }, lastImpact: lastRecord ? { velocity: lastRecord.impactVelocity, energy: lastRecord.impactEnergy, peakBackface: lastRecord.peakBackface, layersPenetrated: lastRecord.penetrated, verdict: lastRecord.verdict } : null };
+      }
+      function saveBuild() {
+        const blob = new Blob([JSON.stringify(buildSnapshot(), null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob);
+        const link = document.createElement('a'); link.href = url; link.download = 'stratum-build.json'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Build saved to your downloads.');
+      }
+      function openDialog(id) { const d = $(id); if (!d.open) d.showModal(); }
+      function bindUI() {
+        $('armor-tab').addEventListener('click', () => selectTab('armor')); $('ammo-tab').addEventListener('click', () => selectTab('ammo'));
+        for (const tab of [$('armor-tab'), $('ammo-tab')]) tab.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { e.preventDefault(); selectTab(e.key === 'Home' ? 'armor' : e.key === 'End' ? 'ammo' : tab.id === 'armor-tab' ? 'ammo' : 'armor', true); } });
+        $('armor-preset').addEventListener('change', e => { const preset = armorPresets[e.target.value]; if (!preset) return; clearTimeout(rebuildTimer); pendingBuild = false; state.armorPreset = e.target.value; state.layers = preset(); state.selected = 0; lastRecord = null; rebuildArmor(); renderLayers(); renderEditor(); refreshTelemetry(true); toast('Preset loaded. Ready when you are.'); });
+        $('add-layer').addEventListener('click', () => { if (state.layers.length >= 8) return; state.layers.push(makeLayer('aramid', 6)); state.selected = state.layers.length - 1; changeBuild(true); });
+        $('delete-layer').addEventListener('click', () => { if (state.layers.length <= 1) return; state.layers.splice(state.selected, 1); state.selected = Math.min(state.selected, state.layers.length - 1); changeBuild(true); });
+        $('layer-material').addEventListener('change', e => { const layer = state.layers[state.selected]; layer.material = e.target.value; layer.hex = !!materials[layer.material].ceramic; changeBuild(true); });
+        $('layer-thickness').addEventListener('input', e => editLayer('thickness', Number(e.target.value))); $('layer-width').addEventListener('input', e => editLayer('width', Number(e.target.value))); $('layer-height').addEventListener('input', e => editLayer('height', Number(e.target.value)));
+        $('layer-hex').addEventListener('change', e => { editLayer('hex', e.target.checked); commitBuild(); });
+        $('layer-up').addEventListener('click', () => moveLayer(-1)); $('layer-down').addEventListener('click', () => moveLayer(1));
+        $('weapon-preset').addEventListener('change', e => { state.weapon = e.target.value; const w = weapons[state.weapon]; Object.assign(state, { velocity: w.velocity, mass: w.mass, diameter: w.diameter, type: 'fmj', barrel: 100, auto: false, burstLeft: 0 }); renderAmmo(); buildGun(); updateFireButton(); });
+        for (const [id, key] of Object.entries({ 'muzzle-velocity': 'velocity', 'projectile-mass': 'mass', 'projectile-diameter': 'diameter', 'barrel-modifier': 'barrel' })) $(id).addEventListener('input', e => { state[key] = Number(e.target.value); renderAmmo(); if (key === 'barrel') buildGun(); });
+        $('projectile-type').addEventListener('change', e => { state.type = e.target.value; });
+        document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => { state.mode = button.dataset.mode; state.auto = false; state.burstLeft = 0; renderAmmo(); updateFireButton(); }));
+        $('explode').addEventListener('input', e => { state.explode = Number(e.target.value) / 100; $('explode-value').textContent = `${e.target.value}%`; setRangeProgress(e.target); state.layers.forEach((layer, i) => { const v = layerViews.get(layer.id); if (v) v.desiredZ = v.baseZ + state.explode * (state.layers.length - 1 - i) * .22; }); });
+        $('stand-angle').addEventListener('input', e => { state.angle = Number(e.target.value); state.spin = false; $('spin-toggle').setAttribute('aria-pressed', 'false'); $('angle-value').textContent = `${state.angle} deg`; setRangeProgress(e.target); });
+        $('spin-toggle').addEventListener('click', () => { state.spin = !state.spin; $('spin-toggle').setAttribute('aria-pressed', String(state.spin)); });
+        $('xray-toggle').addEventListener('click', () => setXray(!state.xray)); $('follow-toggle').addEventListener('click', () => setFollow(!state.follow));
+        $('camera-view').addEventListener('change', e => setCameraView(e.target.value)); $('camera-reset').addEventListener('click', () => setCameraView());
+        $('play-pause').addEventListener('click', () => setPlaying(!state.playing));
+        $('step-frame').addEventListener('click', stepFrame);
+        document.querySelectorAll('[data-speed]').forEach(button => button.addEventListener('click', () => { if (state.follow && Number(button.dataset.speed) !== .05) setFollow(false, true); setSpeed(Number(button.dataset.speed)); }));
+        $('fire').addEventListener('click', triggerFire); $('repair-armor').addEventListener('click', repairArmor); $('clear-debris').addEventListener('click', () => clearDebris()); $('reset-gel').addEventListener('click', () => resetGel());
+        $('reset-all').addEventListener('click', resetAll); $('save-build').addEventListener('click', saveBuild);
+        $('audio-toggle').addEventListener('click', () => { state.sound = !state.sound; if (state.sound) audio.init(); if (audio.master) audio.master.gain.value = state.sound ? .32 : 0; $('audio-toggle').setAttribute('aria-pressed', String(state.sound)); $('audio-toggle').setAttribute('aria-label', state.sound ? 'Mute audio' : 'Enable audio'); $('audio-toggle').title = state.sound ? 'Mute audio' : 'Enable audio'; $('audio-toggle').innerHTML = icon(state.sound ? 'volume' : 'muted'); });
+        $('readout-collapse').addEventListener('click', () => { const collapsed = $('readout').classList.toggle('collapsed'); $('readout-collapse').setAttribute('aria-expanded', String(!collapsed)); $('readout-collapse').setAttribute('aria-label', `${collapsed ? 'Expand' : 'Collapse'} impact report`); $('readout-collapse').title = `${collapsed ? 'Expand' : 'Collapse'} impact report`; });
+        $('materials-open').addEventListener('click', () => openDialog('materials-dialog')); $('guide-open').addEventListener('click', () => openDialog('guide-dialog')); $('disclaimer-open').addEventListener('click', () => openDialog('guide-dialog'));
+        $('sandbox-tab').addEventListener('click', () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); setCameraView(); });
+        $('brand-home').addEventListener('click', e => { e.preventDefault(); setCameraView(); });
+        document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+        document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', e => { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); }));
+        $('material-guide-body').innerHTML = Object.values(materials).map(m => `<tr><td><span class="material-dot" style="background:${m.color}"></span>${m.name}</td><td>${m.description}</td></tr>`).join('');
+        let pointerDown = null;
+        renderer.domElement.addEventListener('pointerdown', e => { if (e.button === 0) pointerDown = { x: e.clientX, y: e.clientY }; });
+        renderer.domElement.addEventListener('pointerup', e => {
+          if (!pointerDown || e.button !== 0 || Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 5) { pointerDown = null; return; } pointerDown = null;
+          const bounds = renderer.domElement.getBoundingClientRect(); pointer.set((e.clientX - bounds.left) / bounds.width * 2 - 1, -(e.clientY - bounds.top) / bounds.height * 2 + 1); raycaster.setFromCamera(pointer, camera);
+          const objects = []; layerViews.forEach(view => { if (view.layer.material !== 'air') objects.push(view.mesh, ...view.tiles.filter(t => t.mesh.visible).map(t => t.mesh)); }); objects.push(gelMesh);
+          const hit = raycaster.intersectObjects(objects, false).find(hit => !state.xray || slicePlane.distanceToPoint(hit.point) >= -.015);
+          if (hit) { const local = rig.worldToLocal(hit.point.clone()); const first = layerViews.get(state.layers[0].id); const maxX = first ? first.width * .4 : .4, maxY = first ? first.height * .4 : .5; state.aim = { x: clamp(local.x, -maxX, maxX), y: clamp(local.y - TARGET_Y, -maxY, maxY) }; updateReticle(); updateGunAim(); applyClipping(); }
+        });
+        renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+        window.addEventListener('keydown', e => {
+          if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return;
+          if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.code === 'Space' && e.target.closest('button')) return;
+          const key = e.key.toLowerCase();
+          if (key === 'f' && !e.repeat) { e.preventDefault(); triggerFire(); }
+          else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) setPlaying(!state.playing); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(); }
+          else if (key === 'x' && !e.repeat) setXray(!state.xray);
+          else if (key === 'c' && !e.repeat) setFollow(!state.follow);
+          else if (key === 'r' && !e.repeat) repairArmor();
+          else if (['1', '2', '3'].includes(key)) { if (state.follow) setFollow(false, true); setSpeed({ 1: .05, 2: .2, 3: 1 }[key]); }
+          else if (e.key === 'Escape') { state.auto = false; state.burstLeft = 0; updateFireButton(); if (state.follow) setFollow(false); }
+        });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) { state.auto = false; state.burstLeft = 0; updateFireButton(); accumulator = 0; } });
+        renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); setPlaying(false); toast('Graphics context interrupted. Reload to restore the bench.'); });
+      }
+      function stepFrame() {
+        setPlaying(false); rig.updateMatrixWorld(true); inverseRig.copy(rig.matrixWorld).invert();
+        for (let i = 0; i < 4; i++) fixedStep(); refreshTelemetry();
+      }
+      function resize() {
+        const width = $('stage').clientWidth, height = $('stage').clientHeight;
+        if (!width || !height) return;
+        renderer.setSize(width, height, false); camera.aspect = width / height; camera.fov = width < 550 ? 43 : 37; camera.updateProjectionMatrix();
+      }
+      function updateTrail(p) {
+        if (!p.trail) return;
+        const history = p.trailHistory;
+        if (history[history.length - 1].distanceToSquared(p.position) > .0000001) history.push(p.position.clone());
+        if (history.length > 18) history.shift();
+        const attr = p.trail.geometry.attributes.position; history.forEach((point, i) => attr.setXYZ(i, point.x, point.y, point.z)); attr.needsUpdate = true; p.trail.geometry.setDrawRange(0, history.length);
+      }
+      function uploadProjectileVisuals() {
+        for (const p of projectiles) {
+          p.mesh.position.copy(p.position); p.mesh.quaternion.setFromUnitVectors(Y_AXIS, p.velocity.clone().normalize()); p.mesh.rotateZ(Math.sin(p.age * 90) * THREE.MathUtils.degToRad(p.yaw) * .45); updateTrail(p);
+        }
+      }
+      let previousTime = performance.now(), hudTime = 0, fpsTime = 0, fpsFrames = 0;
+      function animate(now) {
+        const rawDelta = Math.max(0, (now - previousTime) / 1000), dt = Math.min(.06, rawDelta); previousTime = now; frameNumber++;
+        if (state.spin && !projectiles.length && state.playing) { state.angle += dt * 9 * spinDirection; if (Math.abs(state.angle) >= 75) { state.angle = clamp(state.angle, -75, 75); spinDirection *= -1; } $('stand-angle').value = state.angle; $('angle-value').textContent = `${Math.round(state.angle)} deg`; setRangeProgress($('stand-angle')); }
+        rig.rotation.y = THREE.MathUtils.degToRad(state.angle);
+        layerViews.forEach(view => { view.group.position.z = lerp(view.group.position.z, view.desiredZ, reducedMotion ? 1 : 1 - Math.exp(-dt * 12)); view.deformer?.upload(); });
+        updateReticle(); rig.updateMatrixWorld(true); inverseRig.copy(rig.matrixWorld).invert(); applyClipping(); updateGunAim();
+        if (state.playing) { accumulator += dt * state.speed; let steps = 0; while (accumulator >= FIXED_DT && steps < 18) { fixedStep(); accumulator -= FIXED_DT; steps++; } }
+        gelDeformer.upload(); layerViews.forEach(view => view.deformer?.upload()); uploadParticles(); uploadProjectileVisuals();
+        if (activeFollow && state.follow) {
+          const position = activeFollow.keepMesh ? activeFollow.mesh.getWorldPosition(V3()) : activeFollow.position;
+          const direction = activeFollow.velocity.clone().normalize(); const desired = position.clone().addScaledVector(direction, -.9).add(V3(.45, .23, .15));
+          camera.position.lerp(desired, 1 - Math.exp(-dt * 16)); controls.target.lerp(position.clone().addScaledVector(direction, .1), 1 - Math.exp(-dt * 21));
+          if (followReturnAt && now > followReturnAt && state.playing) { activeFollow = null; followReturnAt = 0; if (savedCamera) tweenCamera(savedCamera.position, savedCamera.target); }
+        } else if (cameraTween) {
+          cameraTween.age += dt; const t = clamp(cameraTween.age / cameraTween.duration, 0, 1), eased = t * t * (3 - 2 * t);
+          camera.position.lerpVectors(cameraTween.from, cameraTween.to, eased); controls.target.lerpVectors(cameraTween.fromTarget, cameraTween.toTarget, eased); if (t === 1) cameraTween = null;
+        }
+        controls.update(); renderer.render(scene, camera);
+        hudTime += dt; if (hudTime > .09) { refreshTelemetry(); hudTime = 0; }
+        fpsTime += rawDelta; fpsFrames++; if (fpsTime > .75) { $('fps-label').textContent = `${Math.round(fpsFrames / fpsTime)} FPS / WEBGL`; fpsTime = fpsFrames = 0; }
+      }
+      function runSelfTests() {
+        const thin = sweepBox(V3(0, 0, 2), V3(0, 0, -2), V3(-1, -1, -.002), V3(1, 1, .002));
+        const tests = [
+          { name: 'SI kinetic energy', pass: Math.abs(kineticEnergy(.008, 350) - 490) < 1e-8 },
+          { name: 'Swept thin-layer collision', pass: !!thin && Math.abs(thin.t - .4995) < 1e-7 },
+          { name: 'Swept miss rejection', pass: sweepBox(V3(2, 0, 2), V3(2, 0, -2), V3(-1, -1, -.002), V3(1, 1, .002)) === null },
+          { name: 'Starting inside a slab', pass: sweepBox(V3(), V3(0, 0, -2), V3(-1, -1, -.002), V3(1, 1, .002))?.t === 0 },
+          { name: 'Procedural PBR map triplets', pass: [...textureCache.values()].every(t => t.map.isCanvasTexture && t.normalMap.isCanvasTexture && t.roughnessMap.isCanvasTexture) },
+          { name: 'Independent layer geometry', pass: layerViews.size === state.layers.length && state.layers.length <= 8 && state.layers.every(l => l.thickness >= 1 && l.thickness <= 40) },
+          { name: 'Gel spring state', pass: gelDeformer.base.length === gelMesh.geometry.attributes.position.array.length && gelDeformer.base.every(Number.isFinite) },
+          { name: 'Shared projectile material remains unclipped', pass: !getMaterial('copper').clippingPlanes?.length },
+          { name: 'Telemetry energy budget', pass: !lastRecord || Object.values(lastRecord.absorbed).reduce((sum, e) => sum + e, 0) <= lastRecord.impactEnergy + 1 },
+          { name: 'Required control bindings', pass: ['fire', 'play-pause', 'step-frame', 'explode', 'stand-angle', 'xray-toggle', 'follow-toggle', 'repair-armor', 'reset-gel', 'clear-debris', 'layer-list', 'armor-preset', 'weapon-preset'].every(id => $(id)) }
+        ];
+        console.assert(tests.every(test => test.pass), 'Stratum self-test failed', tests.filter(t => !t.pass)); return tests;
+      }
+
+      // Bootstrap once the shell is painted; no external textures, geometry, fonts, or sound files.
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      renderer = new THREE.WebGLRenderer({ canvas: $('viewport'), antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true;
+      renderer.transmissionResolutionScale = .75;
+      const surfaceKeys = [...Object.keys(materials), ...Object.keys(surfaceDefinitions)];
+      for (let i = 0; i < surfaceKeys.length; i++) {
+        getMaterial(surfaceKeys[i]);
+        if (i % 3 === 0) { $('loading-detail').textContent = `Making ${surfaceKeys[i] === 'pe' ? 'woven composite' : surfaceKeys[i]} surfaces...`; await new Promise(resolve => requestAnimationFrame(resolve)); }
+      }
+      generateSprites(); buildWorld(); rebuildArmor(); bindUI(); renderLayers(); renderEditor(); renderAmmo(); refreshTelemetry(true); setSpeed(.2); updateFireButton();
+      document.querySelectorAll('input[type="range"]').forEach(setRangeProgress);
+      const observer = new ResizeObserver(resize); observer.observe($('stage')); resize(); setCameraView('perspective', true);
+      if (!reducedMotion) { const finalPosition = camera.position.clone(), finalTarget = controls.target.clone(); camera.position.multiplyScalar(1.085); tweenCamera(finalPosition, finalTarget); }
+      $('loading-detail').textContent = 'Warming up the test chamber...';
+      if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+      renderer.render(scene, camera); runSelfTests(); state.ready = true; $('fire').disabled = false;
+      previousTime = performance.now(); renderer.setAnimationLoop(animate);
+      $('loading').classList.add('leaving'); setTimeout(() => $('loading').hidden = true, 750);
+      window.stratum = Object.freeze({ fire: triggerFire, step: stepFrame, selfTest: runSelfTests, getState: () => JSON.parse(JSON.stringify(buildSnapshot())), diagnostics: () => ({ projectiles: projectiles.length, debris: debris.filter(p => p.active).length, retainedRounds: retainedRounds.length, time: simulationTime, layers: layerViews.size, renderer: renderer.info.render }) });
+    }
+  </script>
+</body>
+</html>
